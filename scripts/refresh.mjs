@@ -12,8 +12,13 @@ await writeFile(data('recent'), JSON.stringify(recent));
 const snap = { at: new Date().toISOString(), places: {}, rides: {} };
 for (const p of curated.filter(p => p.park))
   try { snap.rides[p.name] = await fetchRides(p.park, kstDate()); } catch (e) { console.error(p.name, e.message); }
+// 지난번에 올린 자료를 받아 하루 단위 정보는 다시 쓴다
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || '').split('/');
+const prev = repo ? await fetch(`https://${owner}.github.io/${repo}/data/live.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }).then(r => r.ok ? r.json() : null).catch(() => null) : null;
 if (process.env.SEOUL_API_KEY || process.env.GG_PARKING_KEY || process.env.DATA_GO_KR_KEY)
-  for (const p of curated) snap.places[p.name] = await live(p);
+  for (const p of curated) snap.places[p.name] = await live(p, prev?.places?.[p.name]);
+const count = f => { const l = Object.values(snap.places).map(x => x[f]); return `${l.filter(x => x === 'ok').length}곳 성공, ${l.filter(x => x === 'error').length}곳 실패`; };
+if (Object.keys(snap.places).length) console.log(`주차 ${count('parking')} / 예측 ${count('tour')} / 관광안내 ${count('guide')}`);
 await writeFile(data('live'), JSON.stringify(snap));
 
 const all = Object.fromEntries(await Promise.all(['places', 'baseline', 'recent', 'holidays', 'live', 'areas'].map(async f => [f, JSON.parse(await readFile(data(f)))])));

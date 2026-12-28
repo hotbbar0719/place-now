@@ -18,8 +18,11 @@ export async function cached(key, ttlMs, load) {
   return value;
 }
 
-export async function live(p) {
-  const { SEOUL_API_KEY: seoul, GG_PARKING_KEY: gg, DATA_GO_KR_KEY: tour } = process.env;
+// 관광공사 API 는 하루 1,000번까지다. 하루 단위 자료라 지난번 결과(prev)가 20시간 안이면 다시 묻지 않는다.
+const recentEnough = t => t && Date.now() - Date.parse(t) < 20 * 3600e3;
+
+export async function live(p, prev = {}) {
+  const [seoul, gg, tour] = ['SEOUL_API_KEY', 'GG_PARKING_KEY', 'DATA_GO_KR_KEY'].map(k => process.env[k]?.trim());
   const out = { now: null, lots: [], forecast: null, info: null, parking: 'off', tour: 'off', guide: 'off' };
   const run = async (field, job) => {
     try { await job(); out[field] = 'ok'; }
@@ -35,11 +38,15 @@ export async function live(p) {
       out.lots.push(...nearbyLots(info, avail, p.at));
     }),
     p.sigungu && tour && run('tour', async () => {
+      if (recentEnough(prev.forecastAt)) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; return; }
       const items = await cached(`tour:${p.sigungu}`, 12 * 3600e3, () => fetchForecast(p.sigungu, tour));
       out.forecast = pickForecast(items, p.tour || p.name);
+      out.forecastAt = new Date().toISOString();
     }),
     tour && run('guide', async () => {
+      if (recentEnough(prev.infoAt)) { out.info = prev.info; out.infoAt = prev.infoAt; return; }
       out.info = await cached(`info:${p.name}`, 24 * 3600e3, () => fetchTourInfo(p.tour || p.name, p.at, tour));
+      out.infoAt = new Date().toISOString();
     })
   ]);
   return out;
