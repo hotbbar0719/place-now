@@ -209,8 +209,8 @@ function verdict(){
   const d=c.diff==null?'':Math.abs(c.diff)<=5?`평소 ${c.label} ${h}시와 비슷해요`:`평소 ${c.label} ${h}시보다 ${Math.abs(c.diff)}% ${c.diff>0?'많아요':'적어요'}`;
   const b=D.base.areas[place.area]?.[c.kind]||[],open=b.map((x,i)=>[i,x?.[1]]).filter(x=>x[1]&&x[0]>=10&&x[0]<=21);
   let tip='';
-  if(open.length){const pk=open.reduce((a,x)=>x[1]>a[1]?x:a),busy=open.find(x=>x[1]>=pk[1]*.8);
-    tip=`${c.label}에는 보통 ${pk[0]}시에 가장 붐빕니다(약 ${man(pk[1])} 명).`+(busy[0]>10?` 사람이 몰리기 전에 가려면 ${busy[0]}시 전에 도착하세요.`:'')}
+  if(open.length){const pk=open.reduce((a,x)=>x[1]>a[1]?x:a),busy=open.find(x=>x[1]>=pk[1]*.8),ease=open.find(x=>x[0]>pk[0]&&x[1]<pk[1]*.8);
+    tip=`${c.label}에는 보통 ${pk[0]}시에 가장 붐빕니다(약 ${man(pk[1])} 명).`+(+clock.slice(11,13)<busy[0]?(busy[0]>10?` 사람이 몰리기 전에 가려면 ${busy[0]}시 전에 도착하세요.`:''):ease&&+clock.slice(11,13)<ease[0]?` 보통 ${ease[0]}시부터 한산해집니다.`:'')}
   const stamp=t=>`${+t.slice(5,7)}월 ${+t.slice(8,10)}일 ${DOW[dow(t.slice(0,10))]} ${t.slice(11,16)}`;
   $('say').innerHTML=(old?`<div class="big">${esc(place.name)}, ${c.label} ${h}시엔<br>보통 ${c.avg?man(c.avg)+' 명 있어요':'자료가 없어요'}</div>
    <p>지금은 ${stamp(clock)}입니다. 최신 값을 받지 못해 평소 ${c.label} 평균을 보여 줍니다.${c.holiday&&c.kind==='0'?' 공휴일 자료가 아직 적어 일요일로 대신했습니다.':''}${last?` 마지막 실제 자료는 ${stamp(last[0])}입니다.`:''} ${esc(tip)}</p>`
