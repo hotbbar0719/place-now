@@ -262,7 +262,7 @@ function cost(f,min,off){
 function park(){
   const off=isOff(kstNow().slice(0,10)),lots=(place.parking||[]).map(p=>({...p,won:cost(p.fee,stay*60,off)})).sort((a,b)=>a.won-b.won);
   let o=live.info?.parking&&!lots.length?`<p class="lines"><b>관광공사 안내</b><br>${esc(live.info.parking)}</p>`:'';
-  if(live.parking==='ok')o+=live.lots.length?`<p>${live.at?`${live.at}에 확인한 주변 주차장 빈자리입니다. 지금은 달라졌을 수 있습니다.`:'지금 빈자리가 확인되는 주변 주차장입니다.'}</p>`+live.lots.map((l,i)=>`<div class="row ${i?'':'top'}"><b>${esc(l.name)}</b><span class="price">${n(l.free)}자리</span><small>${l.km!=null?`${l.km}km 거리. `:''}전체 ${n(l.total)}면. ${esc(l.address)} ${esc(l.updated)}</small></div>`).join(''):`<p>이 주변에는 빈자리를 실시간으로 공개하는 주차장이 없습니다.</p>`;
+  if(live.parking==='ok')o+=live.lots.length?`<p>${live.at?`${live.at}에 확인한 주변 주차장 빈자리입니다. 지금은 달라졌을 수 있습니다.`:'지금 빈자리가 확인되는 주변 주차장입니다.'}</p>`+[...live.lots].sort((a,b)=>!a.free-!b.free).map((l,i)=>`<div class="row ${i||!l.free?'':'top'}"><b>${esc(l.name)}</b><span class="price">${l.free?n(l.free)+'자리':'만차'}</span><small>${l.km!=null?`직선거리 ${l.km}km. `:''}전체 ${n(l.total)}면. ${esc(l.address)}${/\d\d:\d\d/.test(l.updated)?` (${l.updated.match(/\d\d:\d\d/)[0]} 기준)`:''}</small></div>`).join(''):`<p>이 주변에는 빈자리를 실시간으로 공개하는 주차장이 없습니다.</p>`;
   else if(live.parking==='error')o+=`<p>실시간 빈자리를 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>`;
   else o+=`<p>실시간 빈자리는 아직 연결되지 않았습니다. ${place.sigungu?'경기도 교통정보센터':'서울시'} 인증키를 넣으면 주변 주차장의 빈자리가 여기에 나옵니다.</p>`;
   if(lots.length)o+=`<label for="stay"><b>${stay}시간</b> 주차하면 (오늘 ${off?'주말·공휴일':'평일'} 요금)</label><input type="range" id="stay" min="1" max="9" value="${stay}">`+

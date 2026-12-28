@@ -47,7 +47,7 @@ const ggItems = (json, label) => {
 };
 
 // 기본정보(위치)와 가용정보(빈자리)를 주차장 ID 로 합쳐 가까운 순으로 고른다
-export function nearbyLots(info, avail, at, { radiusKm = 3, max = 8 } = {}) {
+export function nearbyLots(info, avail, at, { radiusKm = 1.5, max = 8 } = {}) {
   const free = new Map(avail.map(a => [a.pkplcId, a]));
   return info.flatMap(p => {
     const a = free.get(p.pkplcId), left = num(a?.avblPklotCnt), total = num(a?.pklotCnt) ?? num(p.pklotCnt);

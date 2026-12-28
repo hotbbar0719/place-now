@@ -24,7 +24,7 @@ npm test
 |---|---|---|---|
 | 혼잡도, 평소 대비 | 서울 열린데이터광장 실시간 도시데이터. 공개 수집본 [jinhaun/seoul-data](https://github.com/jinhaun/seoul-data) | 없음 | 1시간 |
 | 5분 주기 혼잡도, 공영주차장 빈자리 | 서울시 citydata API | `SEOUL_API_KEY` | 5분 |
-| 경기도 주차장 빈자리(3km 안, 가까운 순) | [경기도 교통정보센터](https://openapigits.gg.go.kr) | `GG_PARKING_KEY` | 5분마다 조회 |
+| 경기도 주차장 빈자리(1.5km 안, 가까운 순) | [경기도 교통정보센터](https://openapigits.gg.go.kr) | `GG_PARKING_KEY` | 5분마다 조회 |
 | 경기도 관광지 30일 예측 | 한국관광공사 관광지 집중률(공공데이터포털 15128555) | `DATA_GO_KR_KEY` | 하루 단위 |
 | 놀이기구 운행·대기시간 (롯데월드, 에버랜드) | ThemeParks.wiki 공개 API | 필요 없음 | 5분 |
 | 운영시간, 쉬는 날, 입장료, 주차 안내 | 한국관광공사 국문 관광정보(KorService2) | `DATA_GO_KR_KEY` | 하루 1번 |
