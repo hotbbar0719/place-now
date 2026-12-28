@@ -46,13 +46,16 @@ const ggItems = (json, label) => {
   return arr(r.msgBody?.itemList);
 };
 
-// 기본정보(위치)와 가용정보(빈자리)를 주차장 ID 로 합쳐 가까운 순으로 고른다
-export function nearbyLots(info, avail, at, { radiusKm = 1.5, max = 8 } = {}) {
-  const free = new Map(avail.map(a => [a.pkplcId, a]));
+// 기본정보(위치)와 가용정보(빈자리)를 합쳐 가까운 순으로 고른다.
+// 주차장 번호(pkplcId)는 도시마다 따로 매겨져 겹치므로 도시 번호(laeId)까지 함께 맞춰야 한다.
+export const lotKey = x => `${x.laeId}/${x.pkplcId}`;
+const stale = (t, now) => /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(t || '') && now - Date.parse(`${t.slice(0, 16).replace(' ', 'T')}:00+09:00`) > 2 * 3600e3;
+export function nearbyLots(info, avail, at, { radiusKm = 1.5, max = 8, now = Date.now() } = {}) {
+  const free = new Map(avail.map(a => [lotKey(a), a]));
   return info.flatMap(p => {
-    const a = free.get(p.pkplcId), left = num(a?.avblPklotCnt), total = num(a?.pklotCnt) ?? num(p.pklotCnt);
+    const a = free.get(lotKey(p)), left = num(a?.avblPklotCnt), total = num(a?.pklotCnt) ?? num(p.pklotCnt);
     const lat = num(p.latCrdn), lon = num(p.lonCrdn);
-    if (left === null || !total || !lat || !lon) return [];
+    if (left === null || stale(a.ocrnDt, now) || !total || !lat || !lon) return [];
     const dist = km(at, [lat, lon]);
     return dist > radiusKm ? [] : [{
       name: p.pkplcNm, address: p.roadNmAddr || p.lotnoAddr || '', total,

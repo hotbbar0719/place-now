@@ -31,3 +31,11 @@ test('경기도 XML: 항목과 오류 코드', () => {
   assert.equal(r.msgHeader.headerCd, '0');
   assert.deepEqual(r.msgBody.itemList, [{ pkplcId: '1', pkplcNm: 'A&B' }, { pkplcId: '2' }]);
 });
+
+test('주차: 번호가 같은 다른 도시의 빈자리를 붙이지 않고, 오래된 값은 뺀다', () => {
+  const at = [37.5, 127], now = Date.parse('2026-12-28T13:00:00+09:00');
+  const p = (laeId, id) => ({ laeId, pkplcId: id, pkplcNm: laeId + id, latCrdn: '37.5', lonCrdn: '127', pklotCnt: '50' });
+  const a = (laeId, id, n, t) => ({ laeId, pkplcId: id, avblPklotCnt: n, pklotCnt: '50', ocrnDt: t });
+  const lots = nearbyLots([p('고양', '1'), p('과천', '1'), p('과천', '2')], [a('고양', '1', '7', '2026-12-28 12:55:00.1'), a('과천', '2', '9', '2026-12-27 12:55:00')], at, { now });
+  assert.deepEqual(lots.map(l => [l.name, l.free]), [['고양1', 7]]);
+});
