@@ -1,0 +1,13 @@
+{
+  "name": "place-now",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "baseline": "node scripts/build-data.mjs",
+    "refresh": "node scripts/refresh.mjs",
+    "test": "node --test"
+  }
+}

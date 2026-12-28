@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>지금 가도 돼?</title>
+<meta name="claude:search" content="서울과 경기의 가고 싶은 장소를 검색하면 지금 혼잡도를 같은 요일 평소와 비교하고, 주차 요금과 입장권 최저가를 한 화면에 보여 주는 나들이 도구. 파란 주차 표지판 느낌의 화면에 시간대별 혼잡도 그래프, 주차 시간 조절, 내 할인 조건 선택이 있다. 요일·시간별 한산한 때, 가까운 비슷한 곳 비교, 지금 서울에서 평소보다 붐비는 곳과 한산한 곳, 날씨와 미세먼지, 롯데월드와 에버랜드의 놀이기구 운행·대기시간, 즐겨찾기도 볼 수 있다. 혼잡도 조회, 주차장 비교, 티켓 가격 비교.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--pwa--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/192.png"><meta name="theme-color" content="#0a4fc4"><meta name="apple-mobile-web-app-title" content="지금 가도 돼?"><!--/pwa-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sign:light-dark(#0a4fc4,#0b2f73);--on:#fff;--bg:light-dark(#fff,#0c1220);--ink:light-dark(#10141c,#eef1f7);--sub:light-dark(#555d6b,#a9b2c3);--line:light-dark(#d9dde4,#2b3446);--band:light-dark(#e3e6eb,#273044);--mark:light-dark(#0a4fc4,#6ea2ff);--lot:#ffd21f;--field:light-dark(#f3f5f8,#141c2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,.big{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+header{background:var(--sign);color:var(--on)}
+header h1{font-size:22px;margin-bottom:14px}
+form{position:relative;display:flex;gap:8px}
+input[type=search]{flex:1;height:56px;border:0;border-radius:10px;padding:0 18px;font:500 18px "Noto Sans KR",sans-serif;background:#fff;color:#10141c}
+button{font:500 16px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px}
+form button{background:var(--lot);color:#10141c;height:56px;font-weight:700}
+:focus-visible{outline:3px solid var(--lot);outline-offset:2px}
+#sug{position:absolute;z-index:5;top:62px;left:0;right:0;background:#fff;color:#10141c;border-radius:10px;overflow:hidden;box-shadow:0 8px 28px #0005}
+#sug button{display:block;width:100%;text-align:left;background:none;border-radius:0;color:inherit}#sug button:hover,#sug button:focus{background:#e8effc}
+#sug small{color:#555d6b;margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{background:#ffffff24;color:#fff}
+#say{margin-top:clamp(24px,4vw,44px)}#say .big{font-size:clamp(34px,6vw,60px);text-wrap:balance}
+#say p{margin:10px 0 0;max-width:44em}
+section h2{font-size:30px;margin-bottom:6px}section p{margin:0 0 14px;color:var(--sub);max-width:46em}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.seg button,.seg label{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--mark);color:var(--bg);border-color:var(--mark)}
+.seg label{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:10px;padding:0 14px;cursor:pointer}
+.seg input{width:18px;height:18px;accent-color:var(--mark)}
+#plot{position:relative}#plot svg{display:block;width:100%;height:300px;overflow:visible}
+#plot text{fill:var(--sub);font:13px "Noto Sans KR",sans-serif}#plot .strong{fill:var(--ink);font-weight:700}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--sub)}.key i{display:inline-block;width:20px;margin-right:7px;vertical-align:middle}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:48px clamp(28px,5vw,72px);border-top:1px solid var(--line)}
+.row{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
+.row b{font-weight:700}.row .price{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-size:26px;line-height:1.2;text-align:right;white-space:nowrap}
+.row small{font-size:14px;color:var(--sub);grid-column:1/-1}
+.row.top{background:var(--lot);color:#10141c;border:0;border-radius:12px;padding:18px}.row.top small,.row.top a{color:#10141c}
+a{color:var(--mark);text-underline-offset:3px}.go{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--mark)}
+details summary{cursor:pointer;padding:10px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+footer{background:var(--field);font-size:14px;color:var(--sub)}footer p{margin:0 0 8px;max-width:60em}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;width:100%;text-align:left;background:none;color:inherit;border-radius:0;border-top:1px solid var(--line);padding:12px 4px}.pick:hover{background:var(--field)}
+.pick b{font-weight:700}.pick span{text-align:right}.pick small{grid-column:1/-1;font-size:14px;color:var(--sub)}
+#star{margin-top:16px;background:#ffffff24;color:#fff}#star[aria-pressed=true]{background:var(--lot);color:#10141c}
+.chips em{font-style:normal;font-size:14px;margin-left:8px;color:var(--lot)}
+.heat{table-layout:fixed;border-collapse:separate;border-spacing:2px}.heat th{font-weight:400;color:var(--sub);padding:0;text-align:center;border:0;font-size:13px;white-space:nowrap}.heat th:first-child{width:26px}.heat td{height:28px;padding:0;border:0;border-radius:4px}.heat td.now{outline:3px solid var(--ink);outline-offset:-3px}
+#hread{min-height:1.6em}.key .ramp{display:inline-block;width:110px;height:12px;border-radius:4px;margin:0 8px;vertical-align:middle;background:linear-gradient(90deg,color-mix(in oklab,var(--mark) 6%,var(--bg)),var(--mark))}
+.lines{white-space:pre-line}[hidden]{display:none!important}
+</style></head><body>
+<header class="band">
+  <h1>지금 가도 돼?</h1>
+  <form id="search" role="search">
+    <input type="search" id="q" aria-label="가고 싶은 장소" placeholder="가고 싶은 장소" autocomplete="off">
+    <button>보기</button><div id="sug" hidden></div>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div id="say" aria-live="polite"><div class="big">불러오는 중</div></div>
+</header>
+<main hidden id="main">
+  <section class="band" id="crowd">
+    <h2 id="ct"></h2><p id="cs"></p>
+    <div class="seg" id="days" role="group" aria-label="날짜"></div>
+    <div id="plot"><svg role="img" aria-labelledby="ct"></svg><div id="tip" hidden></div></div>
+    <div class="key" id="key"></div>
+    <details><summary>표로 보기</summary><div id="table"></div></details>
+  </section>
+  <div class="band" id="ride" hidden><div class="cols" style="padding-top:clamp(24px,4vw,52px)">
+    <section><h2>놀이기구 대기시간</h2><p id="rp"></p><div id="rl"></div></section>
+    <section><h2>지금 쉬는 놀이기구</h2><p id="rx"></p></section>
+  </div></div>
+  <div class="band" id="more"><div class="cols" style="padding-top:clamp(24px,4vw,52px)">
+    <section><h2>언제 가면 한산할까</h2><p id="when"></p><div id="heat"></div><p id="hread"></p></section>
+    <section><h2>가까운 비슷한 곳</h2><p id="nearp"></p><div id="near"></div></section>
+  </div></div>
+  <div class="band"><div class="cols" style="padding-top:clamp(24px,4vw,52px)">
+    <section><h2>주차</h2><div id="park"></div></section>
+    <section><h2>입장권</h2><div id="guide"></div><div id="tick"></div></section>
+  </div></div>
+  <div class="band" id="city"><div class="cols" style="padding-top:clamp(24px,4vw,52px)">
+    <section><h2>서울에서 평소보다 붐비는 곳</h2><div id="hot"></div></section>
+    <section><h2>서울에서 평소보다 한산한 곳</h2><div id="calm"></div></section>
+  </div></div>
+</main>
+<footer class="band"><div id="foot"></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=u=>/^https:\/\//.test(u)?esc(u):'#';
+const n=x=>Math.round(x).toLocaleString('ko-KR');
+const man=x=>x>=10000?(x/10000).toFixed(1).replace('.0','')+'만':n(x);
+const DOW=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+const dow=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const kstNow=(ms=0)=>new Date(Date.now()+ms+9*3600e3).toISOString().slice(0,16).replace('T',' ');
+const minsAgo=t=>Math.round((Date.parse(kstNow().replace(' ','T')+'Z')-Date.parse(t.replace(' ','T')+'Z'))/6e4);
+const STALE=130; // 매시간 자료라 정상일 때도 100분쯤 묵는다. 이보다 오래되면 '지금'이라고 하지 않는다.
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('pn.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pn.'+k,JSON.stringify(v))}catch{}}};
+let D,place,day,live={},stay=store.get('stay',5),ttype=0,have=store.get('have',{}),favs=store.get('favs',[]);
+
+const norm=s=>s.toLowerCase().replace(/[\s·()]/g,'');
+const find=q=>{const k=norm(q);if(!k)return[];
+  const score=p=>Math.min(...[p.name,...(p.aliases||[])].map(a=>{const x=norm(a);return x===k?0:x.startsWith(k)?1:x.includes(k)||(x.length>1&&k.includes(x))?2:9}));
+  return D.all.map(p=>[score(p),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
+
+// 날짜 → 비교할 '평소' 종류. 공휴일 표본이 3일 미만이면 일요일과 비교한다.
+function usual(date){
+  const h=D.hol[date];
+  if(!h)return{kind:String(dow(date)),label:DOW[dow(date)],holiday:null};
+  return (D.base.dayCounts.H||0)>=3?{kind:'H',label:'공휴일',holiday:h}:{kind:'0',label:'일요일',holiday:h};
+}
+const series=()=>{const s=[...(D.recent.areas[place.area]||[])];
+  if(live.now&&(!s.length||live.now[0]>s.at(-1)[0])){if(s.length&&s.at(-1)[0].slice(0,13)===live.now[0].slice(0,13))s.pop();s.push(live.now)}return s};
+const isOff=d=>!!D.hol[d]||[0,6].includes(dow(d));
+
+function compare([time,level,pop],area=place.area){
+  const u=usual(time.slice(0,10)),b=D.base.areas[area]?.[u.kind]?.[+time.slice(11,13)];
+  return{...u,time,level,pop,avg:b?.[1],diff:b?Math.round((pop-b[1])/b[1]*100):null};
+}
+// 서울 121곳 밖: 관광공사 예측이 있으면 같은 요일끼리 비교하고, 없으면 없다고 말한다.
+function outside(){
+  const f=live.forecast,today=kstNow().slice(0,10),t=f?.days.find(d=>d[0]===today);
+  if(!t){$('say').innerHTML=`<div class="big">${esc(place.name)}<br>혼잡도는 아직 모릅니다</div><p>${live.tour==='ok'?'한국관광공사 예측에 없는 장소입니다.':live.tour==='error'?'관광공사 예측을 불러오지 못했습니다.':'서울 밖에는 공개된 실시간 혼잡도가 없습니다. 한국관광공사 인증키를 넣으면 관광지의 앞으로 30일 예측이 나옵니다.'} ${place.park?'대신 놀이기구 대기시간으로 붐비는 정도를 짐작할 수 있습니다. ':''}주차와 입장권 정보는 아래에 있습니다.</p>`;return}
+  const same=f.days.filter(d=>d[0]!==today&&dow(d[0])===dow(today)&&!D.hol[d[0]]),avg=same.reduce((a,d)=>a+d[1],0)/same.length;
+  const diff=same.length?Math.round((t[1]-avg)/avg*100):0,best=f.days.filter(d=>isOff(d[0])).sort((a,b)=>a[1]-b[1])[0];
+  $('say').innerHTML=`<div class="big">${esc(place.name)}, 오늘은<br>${Math.abs(diff)<=5?`보통 ${DOW[dow(today)]}만큼 붐벼요`:`보통 ${DOW[dow(today)]}보다 ${Math.abs(diff)}% ${diff>0?'붐벼요':'한산해요'}`}</div>
+   <p>실시간이 아니라 한국관광공사의 하루 단위 예측입니다. 오늘 집중률은 100점 만점에 ${t[1]}점입니다.${best?` 앞으로 30일 중 가장 한산한 휴일은 ${+best[0].slice(5,7)}/${+best[0].slice(8)}(${DOW[dow(best[0])][0]})입니다.`:''}</p>`;
+}
+function drawDays(){
+  const f=live.forecast,svg=$('plot').querySelector('svg'),W=svg.clientWidth,H=300,L=36,T=26,B=28,n1=f.days.length,bw=(W-L)/n1,today=kstNow().slice(0,10);
+  $('ct').textContent='앞으로 30일 예상 혼잡도';$('cs').textContent=`한국관광공사 관광지 집중률 예측(${f.name}). 2018년 이후 가장 붐빈 날을 100으로 본 점수입니다.`;$('days').innerHTML='';
+  const y=v=>T+(H-T-B)*(1-v/100);let o='';
+  for(const v of[0,50,100])o+=`<path d="M${L} ${y(v)}H${W}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  f.days.forEach((d,i)=>{const w=Math.min(24,bw-2),x=L+bw*i+(bw-w)/2,top=y(d[1]),k=Math.min(4,w/2,y(0)-top);
+    o+=`<path d="M${x} ${y(0)}V${top+k}q0 ${-k} ${k} ${-k}H${x+w-k}q${k} 0 ${k} ${k}V${y(0)}Z" fill="${isOff(d[0])?'var(--mark)':'var(--sub)'}"/>`;
+    if(d[0]===today)o+=`<text class="strong" x="${x+w/2}" y="${top-8}" text-anchor="${i<2?'start':'middle'}">오늘</text>`;
+    if(dow(d[0])===6)o+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${+d[0].slice(5,7)}/${+d[0].slice(8)}</text>`});
+  svg.innerHTML=o;
+  $('key').innerHTML='<span><i style="height:12px;background:var(--mark)"></i>주말·공휴일</span><span><i style="height:12px;background:var(--sub)"></i>평일</span>';
+  $('table').innerHTML=`<table><tr><th>날짜</th><th>집중률</th></tr>${f.days.map(d=>`<tr><td>${esc(d[0])} ${DOW[dow(d[0])][0]}</td><td>${d[1]}</td></tr>`).join('')}</table>`;
+  svg.onpointermove=ev=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n1-1,Math.floor((ev.clientX-r.left-L)/bw))),d=f.days[i],t=$('tip');t.hidden=false;
+    t.innerHTML=`<b>${+d[0].slice(5,7)}/${+d[0].slice(8)} ${DOW[dow(d[0])]}</b><br>집중률 ${d[1]}`;t.style.top='0px';t.style.left=Math.max(0,Math.min(W-t.offsetWidth,L+bw*i-t.offsetWidth/2))+'px'};
+  svg.onpointerleave=()=>{$('tip').hidden=true};
+}
+// 지금 값이 있는 곳만: 오래된 값은 비교에 쓰지 않는다
+const fresh=a=>{const l=D.recent.areas[a]?.at(-1);return l&&minsAgo(l[0])<=STALE?compare(l,a):null};
+const versus=c=>c.diff==null?'':Math.abs(c.diff)<=5?'평소와 비슷':`평소보다 ${Math.abs(c.diff)}% ${c.diff>0?'많음':'적음'}`;
+const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371};
+const LEVELS=['여유','보통','약간 붐빔','붐빔'];
+const pick=(a,c,extra)=>`<button type="button" class="pick" data-n="${esc(a)}"><b>${esc(a)}</b><span>${esc(c.level)}</span><small>${extra}${versus(c)}</small></button>`;
+function weather(){
+  const w=D.recent.sky?.[place.area];if(!w||minsAgo(w[0])>STALE)return'';
+  const g=(v,s)=>['좋음','보통','나쁨','매우 나쁨'][s.filter(x=>+v>x).length],dust=[w[3]!==''&&'미세먼지 '+g(w[3],[30,80,150]),w[4]!==''&&'초미세먼지 '+g(w[4],[15,35,75])].filter(Boolean);
+  return `<p>기온 ${esc(w[1])}도${w[2]&&w[2]!=='없음'?`, ${esc(w[2])} 내림`:''}${dust.length?`, ${dust.join(', ')}`:''}.</p>`;
+}
+function star(){const on=favs.includes(place.name);return `<button type="button" id="star" aria-pressed="${on}">${on?'내 장소에서 빼기':'내 장소에 담기'}</button>`}
+// 놀이기구: 화면에서 직접 받고, 막힌 화면에서는 3시간 안에 저장한 값만 쓴다
+async function rides(p){
+  $('ride').hidden=true;if(!p.park)return;
+  let r=null,at='';
+  try{const get=op=>fetch(`https://api.themeparks.wiki/v1/entity/${p.park}/${op}`).then(x=>{if(!x.ok)throw 0;return x.json()});
+    const [l,s]=await Promise.all([get('live'),get('schedule').catch(()=>({}))]),o=(s.schedule||[]).find(x=>x.date===kstNow().slice(0,10)&&x.type==='OPERATING');
+    r={list:l.liveData.filter(x=>x.entityType==='ATTRACTION').map(x=>[x.name,x.status,x.queue?.STANDBY?.waitTime??null]),hours:o?[o.openingTime.slice(11,16),o.closingTime.slice(11,16)]:null};
+  }catch{const t=D.live&&Date.parse(D.live.at),k=t&&kstNow(t-Date.now());if(t&&Date.now()-t<3*3600e3&&k.slice(0,10)===kstNow().slice(0,10)){r=D.live.rides?.[p.name];at=k.slice(11)}}
+  if(!r||place!==p)return;
+  const nm=x=>D.places.rideNames?.[x]||x,on=r.list.filter(x=>x[1]==='OPERATING'),timed=on.filter(x=>x[2]!=null).sort((a,b)=>b[2]-a[2]),off=r.list.filter(x=>x[1]!=='OPERATING'),t=kstNow().slice(11),shut=r.hours&&(t<r.hours[0]||t>=r.hours[1]);
+  const src=' 자료: <a href="https://themeparks.wiki" target="_blank" rel="noopener">ThemeParks.wiki</a>';
+  $('ride').hidden=false;
+  $('rp').innerHTML=(r.hours?`오늘 운영시간은 ${r.hours[0]}부터 ${r.hours[1]}까지입니다. `:'')+(shut?'지금은 운영시간이 아닙니다.':(at?`${at}에 확인한 값입니다. `:'')+(timed.length?`긴 순서로 보여 줍니다.${on.length>timed.length?` 이 밖에 ${on.length-timed.length}개가 대기시간 표시 없이 운영 중입니다.`:''}`:`${on.length}개가 운영 중으로 나옵니다. 지금은 대기시간이 공개되지 않아 운영 여부만 보여 줍니다.`))+src;
+  $('rl').innerHTML=shut?'':timed.length?timed.map((x,i)=>`<div class="row"><b>${esc(nm(x[0]))}</b><span class="price">${x[2]}분</span></div>`).join(''):`<p>${on.map(x=>esc(nm(x[0]))).join(', ')}</p>`;
+  $('rx').textContent=shut?'문을 열면 여기에 나옵니다.':off.length?off.map(x=>nm(x[0])).join(', '):'모두 운영 중입니다.';
+}
+function chips(){
+  const list=[...favs,...D.places.places.filter(p=>p.chip&&!favs.includes(p.name)).map(p=>p.name)];
+  $('chips').innerHTML=list.map(x=>{const p=D.all.find(q=>q.name===x),c=p?.area&&favs.includes(x)&&fresh(p.area);return p?`<button type="button" data-n="${esc(x)}">${esc(x)}${c?`<em>${esc(c.level)}</em>`:''}</button>`:''}).join('');
+}
+function when(){
+  const b=D.base.areas[place.area],days=['1','2','3','4','5','6','0'],hrs=[...Array(14)].map((_,i)=>i+9);
+  if(!days.every(d=>b?.[d]))return $('more').hidden=true;
+  const v=(d,h)=>b[d][h]?.[1]||0,max=Math.max(...days.flatMap(d=>hrs.map(h=>v(d,h)))),mean=d=>hrs.slice(2,11).reduce((s,h)=>s+v(d,h),0)/9;
+  const rank=[...days].sort((x,y)=>mean(x)-mean(y)),lo=rank[0],hi=rank[6],gap=Math.round((1-mean(lo)/mean(hi))*100);
+  $('when').textContent=gap<8?'요일에 따른 차이가 크지 않은 곳입니다. 색이 옅은 시간을 고르세요.':`낮에는 ${DOW[lo]}이 가장 한산하고 ${DOW[hi]}이 가장 붐빕니다. ${DOW[lo]}에 가면 사람이 ${gap}% 적습니다.`;
+  const t=kstNow(),nd=usual(t.slice(0,10)).kind,nh=+t.slice(11,13);
+  $('heat').innerHTML=`<table class="heat"><tr><th></th>${hrs.map(h=>`<th scope="col">${h%3?'':h+'시'}</th>`).join('')}</tr>${days.map(d=>`<tr><th scope="row">${DOW[d][0]}</th>${hrs.map(h=>`<td ${d===nd&&h===nh?'class="now" ':''}data-r="${DOW[d]} ${h}시 평균 ${man(v(d,h))} 명" aria-label="${man(v(d,h))} 명" style="background:color-mix(in oklab,var(--mark) ${Math.round(6+94*(v(d,h)/max)**1.6)}%,var(--bg))"></td>`).join('')}</tr>`).join('')}</table><div class="key"><span>한산<i class="ramp"></i>붐빔</span>${nh>=9&&nh<=22?'<span>테두리: 지금</span>':''}</div>`;
+  $('hread').textContent='칸을 누르면 평균 인원이 나옵니다.';
+}
+function nearby(){
+  const kind=v=>/상권|특구/.test(v[2])?'번화가·관광특구':v[2],me=D.areas?.[place.area];
+  const l=me?Object.entries(D.areas).filter(([a,v])=>a!==place.area&&kind(v)===kind(me)).map(([a,v])=>({a,d:km(me,v),c:fresh(a)})).filter(x=>x.c&&x.d>.5).sort((x,y)=>x.d-y.d).slice(0,5)
+    .sort((x,y)=>LEVELS.indexOf(x.c.level)-LEVELS.indexOf(y.c.level)||x.d-y.d):[];
+  $('nearp').textContent=l.length?`${kind(me)} 가운데 가까운 다섯 곳을 덜 붐비는 순서로 보여 줍니다.`:'지금 비교할 수 있는 최신 자료가 없습니다.';
+  $('near').innerHTML=l.map(x=>pick(x.a,x.c,`직선거리 ${x.d.toFixed(1)}km, `)).join('');
+}
+function city(){
+  const l=Object.keys(D.base.areas).map(a=>({a,c:fresh(a)})).filter(x=>x.c?.diff!=null).sort((x,y)=>y.c.diff-x.c.diff);
+  $('city').hidden=l.length<20;
+  $('hot').innerHTML=l.slice(0,5).filter(x=>x.c.diff>5).map(x=>pick(x.a,x.c,'')).join('')||'<p>지금은 평소보다 붐비는 곳이 없습니다.</p>';
+  $('calm').innerHTML=l.slice(-5).reverse().filter(x=>x.c.diff<-5).map(x=>pick(x.a,x.c,'')).join('')||'<p>지금은 평소보다 한산한 곳이 없습니다.</p>';
+}
+function extras(){chips();$('more').hidden=!place.area;if(place.area){when();nearby()}city()}
+function verdict(){
+  if(!place.area){outside();$('say').insertAdjacentHTML('beforeend',star());return}
+  const last=series().at(-1),age=last?minsAgo(last[0]):Infinity,old=age>STALE,clock=kstNow();
+  const c=compare(old?[clock,'',0]:last),h=+c.time.slice(11,13);
+  const d=c.diff==null?'':Math.abs(c.diff)<=5?`평소 ${c.label} ${h}시와 비슷해요`:`평소 ${c.label} ${h}시보다 ${Math.abs(c.diff)}% ${c.diff>0?'많아요':'적어요'}`;
+  const b=D.base.areas[place.area]?.[c.kind]||[],open=b.map((x,i)=>[i,x?.[1]]).filter(x=>x[1]&&x[0]>=10&&x[0]<=21);
+  let tip='';
+  if(open.length){const pk=open.reduce((a,x)=>x[1]>a[1]?x:a),busy=open.find(x=>x[1]>=pk[1]*.8);
+    tip=`${c.label}에는 보통 ${pk[0]}시에 가장 붐빕니다(약 ${man(pk[1])} 명).`+(busy[0]>10?` 사람이 몰리기 전에 가려면 ${busy[0]}시 전에 도착하세요.`:'')}
+  const stamp=t=>`${+t.slice(5,7)}월 ${+t.slice(8,10)}일 ${DOW[dow(t.slice(0,10))]} ${t.slice(11,16)}`;
+  $('say').innerHTML=(old?`<div class="big">${esc(place.name)}, ${c.label} ${h}시엔<br>보통 ${c.avg?man(c.avg)+' 명 있어요':'자료가 없어요'}</div>
+   <p>지금은 ${stamp(clock)}입니다. 최신 값을 받지 못해 평소 ${c.label} 평균을 보여 줍니다.${c.holiday&&c.kind==='0'?' 공휴일 자료가 아직 적어 일요일로 대신했습니다.':''}${last?` 마지막 실제 자료는 ${stamp(last[0])}입니다.`:''} ${esc(tip)}</p>`
+  :`<div class="big">${esc(place.name)}, 지금 ${esc(c.level)}<br>${esc(d)}</div>
+   <p>${stamp(c.time)} 기준, ${esc(place.area)} 일대에 약 ${n(c.pop)}명. ${esc(tip)}</p>`)+`
+   ${place.closedDow===dow(kstNow().slice(0,10))?`<p><b>${DOW[place.closedDow]}은 정기 휴무일입니다. 공휴일이면 열 수 있으니 확인하세요.</b></p>`:''}${weather()}${star()}`;
+}
+
+function draw(){
+  $('crowd').hidden=!place.area&&!live.forecast;
+  if(!place.area)return live.forecast&&drawDays();
+  const today=kstNow().slice(0,10),dates=[...new Set([...series().map(x=>x[0].slice(0,10)),today])].sort().reverse().slice(0,3);
+  if(!dates.includes(day))day=dates[0];
+  const u=usual(day),b=D.base.areas[place.area]?.[u.kind]||Array(24).fill(null);
+  const pts=series().filter(x=>x[0].startsWith(day)).map(x=>[+x[0].slice(11,13),x[2],x[1]]);
+  const name=d=>`${+d.slice(5,7)}/${+d.slice(8)} ${DOW[dow(d)][0]}${D.hol[d]?' · '+D.hol[d].replace('기독탄신일','성탄절'):''}`;
+  $('ct').textContent=`시간대별 혼잡도, ${name(day)}`;
+  $('cs').textContent=`${u.holiday&&u.kind==='0'?`공휴일 자료가 아직 ${D.base.dayCounts.H||0}일치뿐이라 일요일 평균과 비교합니다. `:''}${place.scope||place.area+' 일대 전체의 추정 인구입니다.'}`;
+  $('days').innerHTML=dates.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===day}">${esc(name(d))}</button>`).join('');
+  const svg=$('plot').querySelector('svg'),W=svg.clientWidth,H=300,L=46,R=12,T=26,B=28;
+  const top=Math.max(...b.map(x=>x?.[2]||0),...pts.map(p=>p[1]))*1.05;
+  const step=[500,1000,2000,5000,10000,20000,50000,100000].find(s=>top/s<=5)||200000;
+  const x=h=>L+(W-L-R)*h/23,y=v=>T+(H-T-B)*(1-v/top),B2=b.map((v,h)=>v&&[h,...v]).filter(Boolean);
+  let o='';
+  for(let v=0;v<=top;v+=step)o+=`<path d="M${L} ${y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v?man(v):0}</text>`;
+  for(let h=0;h<24;h+=W<500?6:3)o+=`<text x="${x(h)}" y="${H-6}" text-anchor="middle">${h}시</text>`;
+  if(B2.length)o+=`<path d="M${B2.map(p=>x(p[0])+' '+y(p[3])).join('L')}L${[...B2].reverse().map(p=>x(p[0])+' '+y(p[1])).join('L')}Z" fill="var(--band)"/><path d="M${B2.map(p=>x(p[0])+' '+y(p[2])).join('L')}" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  if(pts.length)o+=`<path d="M${pts.map(p=>x(p[0])+' '+y(p[1])).join('L')}" fill="none" stroke="var(--mark)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const nh=+kstNow().slice(11,13),e=day===today?(pts.at(-1)||(b[nh]&&[nh,b[nh][1]])):pts.reduce((a,p)=>p[1]>a[1]?p:a,pts[0]);
+  if(e)o+=`<circle cx="${x(e[0])}" cy="${y(e[1])}" r="5" fill="var(--mark)" stroke="var(--bg)" stroke-width="2"/><text class="strong" x="${Math.min(W-R-40,Math.max(L+40,x(e[0])))}" y="${y(e[1])-12}" text-anchor="middle">${day===today&&!pts.length?'평소 ':''}${e[0]}시 ${man(e[1])} 명</text>`;
+  o+=`<path id="cross" stroke="var(--sub)" d=""/>`;
+  svg.innerHTML=o;
+  $('key').innerHTML=`<span><i style="height:3px;background:var(--mark)"></i>${esc(name(day))}</span><span><i style="border-top:2px dashed var(--sub)"></i>평소 ${u.label} 평균</span><span><i style="height:12px;background:var(--band)"></i>평소 ${u.label} 최소~최대</span>`;
+  const at=h=>pts.find(p=>p[0]===h);
+  $('table').innerHTML=`<table><tr><th>시각</th><th>이날</th><th>평소 ${u.label}</th><th>단계</th></tr>${b.map((v,h)=>`<tr><td>${h}시</td><td>${at(h)?n(at(h)[1]):'-'}</td><td>${v?n(v[1]):'-'}</td><td>${esc(at(h)?.[2]||'-')}</td></tr>`).join('')}</table>`;
+  svg.onpointermove=ev=>{const r=svg.getBoundingClientRect(),h=Math.max(0,Math.min(23,Math.round((ev.clientX-r.left-L)/(W-L-R)*23))),p=at(h),v=b[h],t=$('tip');
+    $('cross').setAttribute('d',`M${x(h)} ${T}V${H-B}`);t.hidden=false;
+    t.innerHTML=`<b>${h}시</b><br>${p?`이날 ${n(p[1])}명, ${esc(p[2])}`:'아직 자료 없음'}${v?`<br>평소 ${n(v[1])}명`:''}`;
+    t.style.top='0px';t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x(h)+(x(h)>W/2?-t.offsetWidth-12:12)))+'px'};
+  svg.onpointerleave=()=>{$('tip').hidden=true;$('cross').setAttribute('d','')};
+}
+
+function cost(f,min,off){
+  if(f.free)return 0;if(f.flat)return f.flat;
+  if(f.overMax)return min<=f.freeMin?0:f.overMax;
+  const over=Math.max(0,min-(f.baseMin||f.freeMin||0));
+  return Math.min(f.cap||Infinity,(f.baseFee||0)+Math.ceil(over/f.stepMin)*(off?f.weekend:f.weekday));
+}
+function park(){
+  const off=isOff(kstNow().slice(0,10)),lots=(place.parking||[]).map(p=>({...p,won:cost(p.fee,stay*60,off)})).sort((a,b)=>a.won-b.won);
+  let o=live.info?.parking?`<p class="lines"><b>관광공사 안내</b><br>${esc(live.info.parking)}</p>`:'';
+  if(live.parking==='ok')o+=live.lots.length?`<p>${live.at?`${live.at}에 확인한 주변 주차장 빈자리입니다. 지금은 달라졌을 수 있습니다.`:'지금 빈자리가 확인되는 주변 주차장입니다.'}</p>`+live.lots.map((l,i)=>`<div class="row ${i?'':'top'}"><b>${esc(l.name)}</b><span class="price">${n(l.free)}자리</span><small>${l.km!=null?`${l.km}km 거리. `:''}전체 ${n(l.total)}면. ${esc(l.address)} ${esc(l.updated)}</small></div>`).join(''):`<p>이 주변에는 빈자리를 실시간으로 공개하는 주차장이 없습니다.</p>`;
+  else if(live.parking==='error')o+=`<p>실시간 빈자리를 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>`;
+  else o+=`<p>실시간 빈자리는 아직 연결되지 않았습니다. ${place.sigungu?'경기도 교통정보센터':'서울시'} 인증키를 넣으면 주변 주차장의 빈자리가 여기에 나옵니다.</p>`;
+  if(lots.length)o+=`<label for="stay"><b>${stay}시간</b> 주차하면 (오늘 ${off?'주말·공휴일':'평일'} 요금)</label><input type="range" id="stay" min="1" max="9" value="${stay}">`+
+    lots.map((l,i)=>`<div class="row ${i||lots.length<2?'':'top'}"><b>${esc(l.name)}</b><span class="price">${l.won?(l.fee.overMax?'최대 ':'')+n(l.won)+'원':'무료'}</span><small>${esc(l.note)} <a href="${link(l.url)}" target="_blank" rel="noopener">${esc(l.source)}</a></small></div>`).join('');
+  o+=`<a class="go" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${encodeURIComponent(place.name+' 주차장')}">카카오맵에서 주변 주차장 보기</a>`;
+  $('park').innerHTML=o;
+  if($('stay'))$('stay').oninput=e=>{stay=+e.target.value;store.set('stay',stay);park();$('stay').focus()};
+}
+function guide(){
+  const i=live.info,rows=i?[['운영시간',i.hours],['쉬는 날',i.closed],['입장료',i.fee]].filter(r=>r[1]):[];
+  $('guide').innerHTML=rows.length?rows.map(r=>`<div class="row"><b>${r[0]}</b><small class="lines">${esc(r[1])}</small></div>`).join('')+'<p>한국관광공사 관광정보에 등록된 내용입니다.</p>':'';
+}
+function tick(){
+  const t=place.tickets,q=encodeURIComponent(place.name+' 입장권'),
+   find=`<a class="go" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${q}">네이버에서 ‘${esc(place.name)} 입장권’ 찾기</a>`;
+  if(place.noTicket){$('tick').innerHTML='<p>입장권 없이 들어가는 곳입니다. 안에 있는 유료 시설은 따로 예매하세요.</p>';return}
+  if(!t){$('tick').innerHTML=`<p>이 장소는 아직 가격을 정리하지 않았습니다.</p>${find}`;return}
+  if(t.until&&t.until<kstNow().slice(0,10)){$('tick').innerHTML=`<p>정리해 둔 가격의 기간이 지나 숨겼습니다.</p>${t.buy?`<a class="go" target="_blank" rel="noopener" href="${link(t.buy)}">예매 화면에서 확인하기</a><br>`:''}${find}`;return}
+  const today=kstNow().slice(0,10),type=t.types[ttype]||t.types[0],list=t.list[type];
+  const ok=t.offers.filter(o=>o.price[type]&&(!o.until||o.until>=today));
+  const mine=[...ok.filter(o=>!o.need||have[o.need]),...(t.offers.length?[{name:'정가',price:t.list,note:t.note||'매표소 기준.',url:t.buy,official:true}]:[])].sort((a,b)=>a.price[type]-b.price[type]);
+  const needs=[...new Set(ok.map(o=>o.need).filter(Boolean))];
+  let o='';
+  if(t.types.length>1)o+=`<div class="seg" role="group" aria-label="이용권 종류">${t.types.map((x,i)=>`<button type="button" data-t="${i}" aria-pressed="${x===type}">${x==='1DAY'?'종일권':x==='After4'?'오후 4시 이후':esc(x)}</button>`).join('')}</div>`;
+  if(needs.length)o+=`<p>해당하는 것을 고르면 살 수 있는 가격 중 가장 싼 순서로 보여 줍니다.</p><div class="seg">${needs.map(k=>`<label><input type="checkbox" id="c-${k}" data-c="${k}" ${have[k]?'checked':''}>${esc(D.places.conditions[k])}</label>`).join('')}</div>`;
+  o+=mine.length?mine.map((m,i)=>`<div class="row ${i||mine.length<2?'':'top'}"><b>${esc(m.name)}</b><span class="price">${n(m.price[type])}원</span><small>${m.price[type]<list?`정가보다 ${Math.round((1-m.price[type]/list)*100)}% 쌉니다. `:''}${esc(m.note)}${m.until?` ${+m.until.slice(5,7)}/${+m.until.slice(8)}까지.`:''} <a href="${link(m.url)}" target="_blank" rel="noopener">${m.official?'공식 예매 안내':'가격 확인하기'}</a></small></div>`).join('')
+   :`<div class="row"><b>입장권</b><span class="price">${n(list)}원</span><small>${esc(t.note||'')} ${t.buy?`<a href="${link(t.buy)}" target="_blank" rel="noopener">${t.buyLabel||'공식 요금 안내'}</a>`:''}</small></div>`;
+  const old=(Date.parse(today)-Date.parse(t.checked))/864e5>30;
+  $('tick').innerHTML=o+`<p style="margin-top:14px">${esc(t.who)} 기준. ${esc(t.checked)}에 웹 검색으로 확인한 가격입니다.${old?' 한 달이 지났으니 결제 전에 꼭 다시 확인하세요.':''}</p>${find}`;
+  $('tick').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ttype=+b.dataset.t;tick()});
+  $('tick').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{have[c.dataset.c]=c.checked;store.set('have',have);const id=c.id;tick();$(id)?.focus()});
+}
+
+async function show(p){
+  place=p;day=null;ttype=0;live={};store.set('last',p.name);$('q').value=p.name;$('sug').hidden=true;$('main').hidden=false;
+  verdict();draw();park();guide();tick();extras();rides(p);
+  let l;try{const r=await fetch('api/live?place='+encodeURIComponent(p.name));if(r.ok)l=await r.json()}catch{}
+  if(!l&&D.live&&Date.now()-Date.parse(D.live.at)<3*3600e3){l=D.live.places[p.name];if(l)l.at=kstNow(Date.parse(D.live.at)-Date.now()).slice(11)}
+  if(l&&place===p){live=l;verdict();draw();park();guide()}
+}
+const miss=q=>{$('main').hidden=true;$('sug').hidden=true;$('say').innerHTML=`<div class="big">‘${esc(q)}’ 정보는 아직 없어요</div><p>지금은 서울 주요 121곳과 경기도 주요 장소만 찾을 수 있습니다. 가까운 역이나 동네 이름으로 찾아보세요.</p>`};
+$('search').onsubmit=e=>{e.preventDefault();if(!D)return;const q=$('q').value.trim();if(!q)return;const p=find(q)[0];p?show(p):miss(q)};
+$('q').oninput=()=>{if(!D)return;const r=find($('q').value).slice(0,6);$('sug').hidden=!r.length;$('sug').innerHTML=r.map(p=>`<button type="button" data-n="${esc(p.name)}">${esc(p.name)}${p.name!==p.area?`<small>${p.sigungu?'경기 ':''}${esc(p.area||'')}</small>`:''}</button>`).join('')};
+$('q').onfocus=e=>e.target.select();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){const far=b.classList.contains('pick');show(D.all.find(p=>p.name===b.dataset.n));if(far)scrollTo(0,0)}else if(!e.target.closest('#search'))$('sug').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sug').hidden=true});
+$('say').onclick=e=>{if(e.target.id!=='star')return;favs=favs.includes(place.name)?favs.filter(x=>x!==place.name):[...favs,place.name];store.set('favs',favs);e.target.outerHTML=star();chips();$('star').focus()};
+$('heat').onclick=$('heat').onpointerover=e=>{const r=e.target.dataset.r;if(r)$('hread').textContent=r};
+$('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b){day=b.dataset.d;draw()}};
+const ro=new ResizeObserver(()=>place&&!$('main').hidden&&draw());ro.observe($('plot'));
+
+// 저장본이 오래됐으면 공개 수집본을 직접 읽는다. 외부 접속을 막는 화면에서는 조용히 저장본을 쓴다.
+const newest=r=>Object.values(r?.areas||{}).reduce((m,l)=>l.at(-1)[0]>m?l.at(-1)[0]:m,'');
+async function direct(){
+  const areas={},sky={},days=[-1,0].map(i=>kstNow(i*864e5).slice(0,10));
+  const texts=await Promise.all(days.map(d=>fetch(`https://raw.githubusercontent.com/jinhaun/seoul-data/HEAD/data/realtime/${d.slice(0,7)}/${d}.csv`).then(r=>r.ok?r.text():'')));
+  for(const t of texts){const rows=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>l.slice(1,-1).split('","')),i=['장소','인구기준시각','혼잡도','인구_최소','인구_최대','기온','강수형태','미세먼지','초미세먼지'].map(k=>rows[0].indexOf(k));
+    if(i.includes(-1))continue;
+    for(const r of rows.slice(1)){const [a,time,lv,lo,hi,...w]=i.map(k=>r[k]);if(time&&w[0]&&!(sky[a]?.[0]>time))sky[a]=[time,...w];if(time&&+hi>0)(areas[a]??=[]).push([time,lv,Math.round((+lo + +hi)/2)])}}
+  for(const a in areas){const m=new Map();areas[a].sort((x,y)=>x[0]<y[0]?-1:1).forEach(v=>m.set(v[0].slice(0,13),v));areas[a]=[...m.values()]}
+  return{areas,sky};
+}
+async function loadRecent(){
+  let r=null;try{r=await load('recent')}catch{}
+  const t=newest(r);
+  if(!t||minsAgo(t)>60)try{const d=await direct();if(newest(d)>t)r=d}catch{}
+  return r||{areas:{}};
+}
+const load=async f=>window.PN_DATA?window.PN_DATA[f]:fetch('data/'+f+'.json').then(r=>{if(!r.ok)throw Error(f);return r.json()});
+async function refresh(){D.recent=await loadRecent();if(place&&!$('main').hidden){verdict();draw();park();extras();rides(place)}}
+Promise.all([load('places'),load('baseline'),loadRecent(),load('holidays'),load('live').catch(()=>null),load('areas').catch(()=>null)]).then(([places,base,recent,hol,snap,areas])=>{
+  const names=new Set(places.places.map(p=>p.name));
+  D={places,base,recent,hol,live:snap,areas,all:[...places.places,...Object.keys(base.areas).filter(a=>!names.has(a)).map(a=>({name:a,area:a}))]};
+  $('foot').innerHTML=`<p>혼잡도 원자료: 서울 열린데이터광장 실시간 도시데이터(통신 신호로 추정한 인구). 장소 위치와 분류도 서울시 자료입니다. 매시간 수집본: <a href="https://github.com/jinhaun/seoul-data" target="_blank" rel="noopener">jinhaun/seoul-data</a>.</p><p>‘평소’는 ${esc(base.from)}부터 ${esc(base.to)}까지 요일별로 약 ${base.dayCounts['6']}일치를 평균한 값이며 공휴일은 뺐습니다.</p><p>개인이 만든 비공식 도구로, 소개된 장소나 예매처와 관련이 없습니다. 가격은 결제 전에 공식 안내에서 확인하세요.</p>`;
+  const last=store.get('last','롯데월드');show(D.all.find(p=>p.name===last)||D.all[0]);
+  setInterval(refresh,5*60e3);document.addEventListener('visibilitychange',()=>document.hidden||refresh());
+  if(!window.PN_DATA&&'serviceWorker'in navigator)try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+}).catch(()=>{$('say').innerHTML='<div class="big">자료를 불러오지 못했어요</div><p>잠시 뒤 새로고침해 주세요.</p>'});
+}
+</script></body></html>
