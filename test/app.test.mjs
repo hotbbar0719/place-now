@@ -38,3 +38,14 @@ test('날씨는 장소마다 가장 최근 값만 남긴다', async () => {
   assert.deepEqual(latestSky([row('2026-12-28 09:05', '1.0'), row('2026-12-28 08:00', '-2'), { area: '나', time: 'x', sky: ['', '', '', ''] }]),
     { 가: ['2026-12-28 09:05', '1.0', '없음', '30', '10'] });
 });
+
+test('자료 서버가 잠깐 오류를 내면 다시 받는다', async () => {
+  const { patient } = await import('../feed.mjs');
+  const real = globalThis.fetch, codes = [503, 0, 200]; let n = 0;
+  globalThis.fetch = async () => { const c = codes[n++]; if (!c) throw new Error('끊김'); return { status: c }; };
+  try {
+    assert.equal((await patient('x', { wait: 1 })).status, 200); assert.equal(n, 3);
+    n = 0; codes.splice(0, 3, 404);
+    assert.equal((await patient('x', { wait: 1 })).status, 404); assert.equal(n, 1);
+  } finally { globalThis.fetch = real; }
+});

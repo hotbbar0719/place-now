@@ -27,9 +27,18 @@ export function parseCsv(text) {
   return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
+// 연결이 끊기거나 서버가 잠깐 바쁘면(429, 5xx) 쉬었다가 다시 받는다
+export async function patient(url, { tries = 4, wait = 1500 } = {}) {
+  for (let i = 1; ; i++) {
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) }).catch(e => { if (i >= tries) throw e; });
+    if (res && (i >= tries || (res.status !== 429 && res.status < 500))) return res;
+    await new Promise(r => setTimeout(r, wait * i));
+  }
+}
+
 // 하루치 → [{area, time:'YYYY-MM-DD HH:mm', level, pop}]
 export async function fetchDay(date) {
-  const res = await fetch(`${BASE}/${date.slice(0, 7)}/${date}.csv`, { signal: AbortSignal.timeout(20000) });
+  const res = await patient(`${BASE}/${date.slice(0, 7)}/${date}.csv`);
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(`혼잡도 자료 ${date}: HTTP ${res.status}`);
   return parseCsv(await res.text()).flatMap(r => {

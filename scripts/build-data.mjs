@@ -34,6 +34,14 @@ export function summarize(rows, holidayMap) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
+  // 웹앱에 이미 어제까지의 평균이 올라가 있으면 그대로 쓴다 (30분마다 두 달 치를 다시 받지 않도록)
+  const [owner, repo] = (process.env.GITHUB_REPOSITORY || '').split('/');
+  const live = repo && await fetch(`https://${owner}.github.io/${repo}/data/baseline.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (live?.areas && live.from === START && live.to === kstDate(-1)) {
+    await writeFile(new URL('baseline.json', data), JSON.stringify(live));
+    console.log('평균값은 이미 최신입니다:', live.to);
+    process.exit(0);
+  }
   const dates = [];
   for (let i = 1; kstDate(-i) >= START; i++) dates.push(kstDate(-i)); // 오늘은 비교 대상이라 뺀다
   const rows = [];
