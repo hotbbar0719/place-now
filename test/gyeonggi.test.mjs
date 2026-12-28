@@ -6,7 +6,7 @@ import { nearbyLots, pickForecast, km, parseGgXml } from '../gyeonggi-live.mjs';
 test('주차: 가까운 순, 반경 밖·빈자리 미제공 제외', () => {
   const at = [37.5453, 127.2238], p = (id, lat) => ({ pkplcId: id, pkplcNm: id, latCrdn: String(lat), lonCrdn: '127.2238', pklotCnt: '100' });
   const lots = nearbyLots([p('먼', 37.56), p('가까운', 37.547), p('밖', 37.7), p('미제공', 37.546)],
-    [['먼', '5'], ['가까운', '120'], ['밖', '9'], ['미제공', '']].map(([pkplcId, avblPklotCnt]) => ({ pkplcId, avblPklotCnt, pklotCnt: '100' })), at);
+    [['먼', '5'], ['가까운', '120'], ['밖', '9'], ['미제공', '']].map(([pkplcId, avblPklotCnt]) => ({ pkplcId, avblPklotCnt, pklotCnt: '100' })), at, { radiusKm: 3 });
   assert.deepEqual(lots.map(l => [l.name, l.free]), [['가까운', 100], ['먼', 5]]);
 });
 test('거리: 위도 0.01도는 약 1.1km', () => assert.ok(Math.abs(km([37, 127], [37.01, 127]) - 1.11) < 0.01));
