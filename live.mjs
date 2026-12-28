@@ -7,14 +7,16 @@ import { fetchTourInfo } from './tour-info.mjs';
 
 const read = async f => JSON.parse(await readFile(new URL(`./public/data/${f}.json`, import.meta.url)));
 export const curated = (await read('places')).places;
-export const places = new Map([...Object.keys((await read('baseline')).areas).map(a => [a, { name: a, area: a }]), ...curated.map(p => [p.name, p])]);
+export const places = new Map([...Object.keys((await read('baseline')).areas).map(a => [a, { name: a, area: a, basic: true }]), ...curated.map(p => [p.name, p])]);
 
 const cache = new Map();
 export async function cached(key, ttlMs, load) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value;
-  const value = await load();
-  cache.set(key, { at: Date.now(), value });
+  const value = Promise.resolve().then(load); // 실패도 1분은 기억해 같은 요청을 되풀이하지 않는다
+  const entry = { at: Date.now(), value };
+  cache.set(key, entry);
+  value.catch(() => { entry.at = Date.now() - ttlMs + 60e3; });
   return value;
 }
 
@@ -43,9 +45,10 @@ export async function live(p, prev = {}) {
       out.forecast = pickForecast(items, p.tour || p.name);
       out.forecastAt = new Date().toISOString();
     }),
-    tour && run('guide', async () => {
-      if (recentEnough(prev.infoAt)) { out.info = prev.info; out.infoAt = prev.infoAt; return; }
-      out.info = await cached(`info:${p.name}`, 24 * 3600e3, () => fetchTourInfo(p.tour || p.name, p.at, tour));
+    tour && !p.basic && run('guide', async () => {
+      out.infoFor = p.info || p.tour || p.name;
+      if (recentEnough(prev.infoAt) && prev.infoFor === out.infoFor) { out.info = prev.info; out.infoAt = prev.infoAt; return; }
+      out.info = await cached(`info:${p.name}`, 24 * 3600e3, () => fetchTourInfo(out.infoFor, p.at, tour));
       out.infoAt = new Date().toISOString();
     })
   ]);

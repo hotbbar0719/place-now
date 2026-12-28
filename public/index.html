@@ -128,7 +128,7 @@ function outside(){
   const same=f.days.filter(d=>d[0]!==today&&dow(d[0])===dow(today)&&!D.hol[d[0]]),avg=same.reduce((a,d)=>a+d[1],0)/same.length;
   const diff=same.length?Math.round((t[1]-avg)/avg*100):0,best=f.days.filter(d=>isOff(d[0])).sort((a,b)=>a[1]-b[1])[0];
   $('say').innerHTML=`<div class="big">${esc(place.name)}, 오늘은<br>${Math.abs(diff)<=5?`보통 ${DOW[dow(today)]}만큼 붐벼요`:`보통 ${DOW[dow(today)]}보다 ${Math.abs(diff)}% ${diff>0?'붐벼요':'한산해요'}`}</div>
-   <p>실시간이 아니라 한국관광공사의 하루 단위 예측입니다. 오늘 집중률은 100점 만점에 ${t[1]}점입니다.${best?` 앞으로 30일 중 가장 한산한 휴일은 ${+best[0].slice(5,7)}/${+best[0].slice(8)}(${DOW[dow(best[0])][0]})입니다.`:''}</p>`;
+   <p>실시간이 아니라 한국관광공사의 하루 단위 예측입니다. 오늘 ${norm(f.name).includes(norm(place.name))&&norm(f.name).length>norm(place.name).length+2?`${esc(f.name)}의 `:''}집중률은 100점 만점에 ${t[1]}점입니다.${best?` 앞으로 30일 중 가장 한산한 휴일은 ${+best[0].slice(5,7)}/${+best[0].slice(8)}(${DOW[dow(best[0])][0]})입니다.`:''}</p>`;
 }
 function drawDays(){
   const f=live.forecast,svg=$('plot').querySelector('svg'),W=svg.clientWidth,H=300,L=36,T=26,B=28,n1=f.days.length,bw=(W-L)/n1,today=kstNow().slice(0,10);
@@ -261,7 +261,7 @@ function cost(f,min,off){
 }
 function park(){
   const off=isOff(kstNow().slice(0,10)),lots=(place.parking||[]).map(p=>({...p,won:cost(p.fee,stay*60,off)})).sort((a,b)=>a.won-b.won);
-  let o=live.info?.parking?`<p class="lines"><b>관광공사 안내</b><br>${esc(live.info.parking)}</p>`:'';
+  let o=live.info?.parking&&!lots.length?`<p class="lines"><b>관광공사 안내</b><br>${esc(live.info.parking)}</p>`:'';
   if(live.parking==='ok')o+=live.lots.length?`<p>${live.at?`${live.at}에 확인한 주변 주차장 빈자리입니다. 지금은 달라졌을 수 있습니다.`:'지금 빈자리가 확인되는 주변 주차장입니다.'}</p>`+live.lots.map((l,i)=>`<div class="row ${i?'':'top'}"><b>${esc(l.name)}</b><span class="price">${n(l.free)}자리</span><small>${l.km!=null?`${l.km}km 거리. `:''}전체 ${n(l.total)}면. ${esc(l.address)} ${esc(l.updated)}</small></div>`).join(''):`<p>이 주변에는 빈자리를 실시간으로 공개하는 주차장이 없습니다.</p>`;
   else if(live.parking==='error')o+=`<p>실시간 빈자리를 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>`;
   else o+=`<p>실시간 빈자리는 아직 연결되지 않았습니다. ${place.sigungu?'경기도 교통정보센터':'서울시'} 인증키를 넣으면 주변 주차장의 빈자리가 여기에 나옵니다.</p>`;

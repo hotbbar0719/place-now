@@ -12,3 +12,12 @@ test('관광정보: 유형별 항목과 태그 제거', () => {
     { title: '가', hours: '09:00\n18:00', closed: '', fee: '3,000원', parking: '무료' });
   assert.equal(readInfo('나', {}, []), null);
 });
+test('관광정보: 이름이 비슷하기만 한 매장은 붙이지 않는다', () => {
+  const s = (title, contenttypeid) => ({ title, contenttypeid });
+  assert.equal(pickSpot([s('롯데월드 쇼핑몰', '38'), s('롯데월드 민속박물관', '14')], '롯데월드'), null);
+  assert.equal(pickSpot([s('수원 화성 [유네스코 세계유산]', '12')], '수원화성').contenttypeid, '12');
+});
+test('관광정보: 붙어 있는 문장을 줄로 나눈다', () => {
+  assert.equal(readInfo('가', { usetime: '[평일]10:00~22:00 (입장 21:00)[주말]10:00~23:00※ 문의' }).hours, '[평일]10:00~22:00 (입장 21:00)\n[주말]10:00~23:00\n※ 문의');
+  assert.equal(readInfo('가', { usefee: '- 어른 31,000원- 어린이 27,000원' }).fee, '- 어른 31,000원\n- 어린이 27,000원');
+});
