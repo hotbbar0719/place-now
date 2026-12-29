@@ -262,7 +262,9 @@ function cost(f,min,off){
 function park(){
   const off=isOff(kstNow().slice(0,10)),lots=(place.parking||[]).map(p=>({...p,won:cost(p.fee,stay*60,off)})).sort((a,b)=>a.won-b.won);
   let o=live.info?.parking&&!lots.length?`<p class="lines"><b>관광공사 안내</b><br>${esc(live.info.parking)}</p>`:'';
-  if(live.parking==='ok')o+=live.lots.length?`<p>${live.at?`${live.at}에 확인한 주변 주차장 빈자리입니다. 지금은 달라졌을 수 있습니다.`:'지금 빈자리가 확인되는 주변 주차장입니다.'}</p>`+[...live.lots].sort((a,b)=>!a.free-!b.free).map((l,i)=>`<div class="row ${i||!l.free?'':'top'}"><b>${esc(l.name)}</b><span class="price">${l.free?n(l.free)+'자리':'만차'}</span><small>${l.km!=null?`직선거리 ${l.km}km. `:''}전체 ${n(l.total)}면. ${esc(l.address)}${/\d\d:\d\d/.test(l.updated)?` (${l.updated.match(/\d\d:\d\d/)[0]} 기준)`:''}</small></div>`).join(''):`<p>이 주변에는 빈자리를 실시간으로 공개하는 주차장이 없습니다.</p>`;
+  const old=live.snap?Math.floor((Date.now()-live.snap)/6e4):0;
+  if(live.parking==='ok'&&old>=60)o+=`<p>빈자리를 마지막으로 확인한 지 ${old<120?'1시간이':Math.floor(old/60)+'시간이'} 넘어 숨겼습니다. 새로 확인되면 다시 나옵니다.</p>`;
+  else if(live.parking==='ok')o+=live.lots.length?`<p>${live.at?`${live.at}에 확인한 주변 주차장 빈자리입니다. 지금은 달라졌을 수 있습니다.`:'지금 빈자리가 확인되는 주변 주차장입니다.'}</p>`+[...live.lots].sort((a,b)=>!a.free-!b.free).map((l,i)=>`<div class="row ${i||!l.free?'':'top'}"><b>${esc(l.name)}</b><span class="price">${l.free?n(l.free)+'자리':'만차'}</span><small>${l.km!=null?`직선거리 ${l.km}km. `:''}전체 ${n(l.total)}면. ${esc(l.address)}${/\d\d:\d\d/.test(l.updated)?` (${l.updated.match(/\d\d:\d\d/)[0]} 기준)`:''}</small></div>`).join(''):`<p>이 주변에는 빈자리를 실시간으로 공개하는 주차장이 없습니다.</p>`;
   else if(live.parking==='error')o+=`<p>실시간 빈자리를 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>`;
   else o+=`<p>실시간 빈자리는 아직 연결되지 않았습니다. ${place.sigungu?'경기도 교통정보센터':'서울시'} 인증키를 넣으면 주변 주차장의 빈자리가 여기에 나옵니다.</p>`;
   if(lots.length)o+=`<label for="stay"><b>${stay}시간</b> 주차하면 (오늘 ${off?'주말·공휴일':'평일'} 요금)</label><input type="range" id="stay" min="1" max="9" value="${stay}">`+
@@ -296,11 +298,16 @@ function tick(){
   $('tick').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{have[c.dataset.c]=c.checked;store.set('have',have);const id=c.id;tick();$(id)?.focus()});
 }
 
+// 저장본: 하루 단위인 예측과 운영시간은 이틀까지 쓴다. 빈자리는 park()에서 1시간까지만 보여 준다.
+function saved(p){
+  const t=Date.parse(D.live?.at),l=D.live?.places?.[p.name];
+  return l&&Date.now()-t<48*3600e3?{...l,snap:t,at:kstNow(t-Date.now()).slice(11)}:null;
+}
 async function show(p){
   place=p;day=null;ttype=0;live={};store.set('last',p.name);$('q').value=p.name;$('sug').hidden=true;$('main').hidden=false;
   verdict();draw();park();guide();tick();extras();rides(p);
   let l;try{const r=await fetch('api/live?place='+encodeURIComponent(p.name));if(r.ok)l=await r.json()}catch{}
-  if(!l&&D.live&&Date.now()-Date.parse(D.live.at)<3*3600e3){l=D.live.places[p.name];if(l)l.at=kstNow(Date.parse(D.live.at)-Date.now()).slice(11)}
+  if(!l)l=saved(p);
   if(l&&place===p){live=l;verdict();draw();park();guide()}
 }
 const miss=q=>{$('main').hidden=true;$('sug').hidden=true;$('say').innerHTML=`<div class="big">‘${esc(q)}’ 정보는 아직 없어요</div><p>지금은 서울 주요 121곳과 경기도 주요 장소만 찾을 수 있습니다. 가까운 역이나 동네 이름으로 찾아보세요.</p>`};
@@ -331,8 +338,8 @@ async function loadRecent(){
   if(!t||minsAgo(t)>60)try{const d=await direct();if(newest(d)>t)r=d}catch{}
   return r||{areas:{}};
 }
-const load=async f=>window.PN_DATA?window.PN_DATA[f]:fetch('data/'+f+'.json').then(r=>{if(!r.ok)throw Error(f);return r.json()});
-async function refresh(){D.recent=await loadRecent();if(place&&!$('main').hidden){verdict();draw();park();extras();rides(place)}}
+const load=async f=>window.PN_DATA?window.PN_DATA[f]:fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
+async function refresh(){D.recent=await loadRecent();const l=await load('live').catch(()=>null);if(l)D.live=l;if(place&&!$('main').hidden){if(live.snap)live=saved(place)||live;verdict();draw();park();guide();extras();rides(place)}}
 Promise.all([load('places'),load('baseline'),loadRecent(),load('holidays'),load('live').catch(()=>null),load('areas').catch(()=>null)]).then(([places,base,recent,hol,snap,areas])=>{
   const names=new Set(places.places.map(p=>p.name));
   D={places,base,recent,hol,live:snap,areas,all:[...places.places,...Object.keys(base.areas).filter(a=>!names.has(a)).map(a=>({name:a,area:a}))]};

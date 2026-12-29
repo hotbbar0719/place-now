@@ -15,7 +15,7 @@ npm test
 2. Settings → Pages → Source를 **GitHub Actions**로 바꾸고, Actions 탭에서 '웹앱 갱신'을 한 번 실행합니다.
 3. 키가 있으면 Settings → Secrets and variables → Actions에 `SEOUL_API_KEY`, `GG_PARKING_KEY`, `DATA_GO_KR_KEY`를 넣습니다. 키는 웹앱에 노출되지 않습니다.
 
-혼잡도는 열 때마다 직접 받고, 키가 필요한 정보는 약 30분마다 갱신됩니다. 저장소에 60일 동안 변화가 없으면 GitHub가 예약 실행을 멈추니 Actions 탭에서 다시 켜세요.
+혼잡도는 열 때마다 직접 받고, 키가 필요한 정보는 10분마다 갱신을 시도합니다. GitHub가 예약을 자주 건너뛰어 실제로는 더 드물 수 있고, 1시간 지난 빈자리는 화면에서 숨깁니다. 저장소에 60일 동안 변화가 없으면 GitHub가 예약 실행을 멈추니 Actions 탭에서 다시 켜세요.
 
 휴대폰: 아이폰은 사파리 공유 → 홈 화면에 추가, 안드로이드는 크롬 메뉴 → 홈 화면에 추가.
 
