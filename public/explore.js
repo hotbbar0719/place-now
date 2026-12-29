@@ -14,7 +14,7 @@ export function explorer(C) {
 
   /* ── 여닫기: 휴대폰의 뒤로 가기로도 닫힌다 ── */
   function open(v, opt = {}) {
-    view = v; if (opt.where) where = opt.where; if (opt.near) near();
+    view = v; if (opt.where) where = opt.where; if (opt.sort) sort = opt.sort; if (opt.near) near();
     if (!box.open) { box.showModal(); document.documentElement.style.overflow = 'hidden'; try { history.pushState({ sheet: 1 }, '', location.href); } catch {} }
     draw(); body.scrollTop = 0;
   }
