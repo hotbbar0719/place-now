@@ -44,10 +44,10 @@ const daysIn = s => {
   if (/공휴일/.test(s)) out.add('H');
   return out;
 };
-// '11월~2월', '4~10월', '6월 29일~9월 18일' 같은 기간. 기간이 없으면 null
+// '11월~2월', '4~10월', '6월 29일~9월 18일', '3월/11월' 같은 기간. 기간이 없으면 null
 const seasons = s => {
-  const out = [];
-  for (const m of s.matchAll(/(\d{1,2})(?:월\s*(\d{1,2})일|월)?\s*~\s*(?:다음 해\s*)?(\d{1,2})월(?:\s*(\d{1,2})일)?/g)) out.push([+m[1] * 100 + +(m[2] || 1), +m[3] * 100 + +(m[4] || 31)]);
+  const out = [], one = s.replace(/(\d{1,2})(?:월\s*(\d{1,2})일|월)?\s*~\s*(?:다음 해\s*)?(\d{1,2})월(?:\s*(\d{1,2})일)?/g, (_, a, b, c, d) => { out.push([+a * 100 + +(b || 1), +c * 100 + +(d || 31)]); return ' '; });
+  for (const m of one.matchAll(/(\d{1,2})월(?!\s*\d{1,2}일)/g)) out.push([+m[1] * 100 + 1, +m[1] * 100 + 31]);
   return out.length ? out : null;
 };
 const inSeason = (list, date) => { const v = +date.slice(5, 7) * 100 + +date.slice(8); return list.some(([a, b]) => a <= b ? v >= a && v <= b : v >= a || v <= b); };
@@ -57,12 +57,16 @@ export function closedOn(text, date, holidays = {}) {
   if (!text) return null;
   const all = /연중무휴/.test(text), hol = holidays[date], day = dow(date), month = +date.slice(5, 7);
   const swaps = /(개방|대체|다음|익일)/.test(text);
+  let part = ''; // '[모노레일]' 처럼 두 번째 시설 묶음부터는 전체 휴무로 단정하지 않는다
+  const groups = [...text.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]).filter(g => !/휴/.test(g));
   for (const line of text.split(/\n|\s\/\s/)) {
+    const group = line.match(/\[([^\]]+)\]/)?.[1];
+    if (group && groups.indexOf(group) > 0) part = group + ' ';
     const when = seasons(line);
     if (when && !inSeason(when, date)) continue;
     const week = line.match(/매주\s*([^(※]*)/);
     if (week) {
-      const off = daysIn(week[1]), why = `매주 ${[...off].map(d => DAY[d]).join('·')}요일`, sure = !all && !/비수기|성수기/.test(line);
+      const off = daysIn(week[1]), why = `${part}매주 ${[...off].map(d => DAY[d]).join('·')}요일`, sure = !all && !part && !/비수기|성수기/.test(line);
       if (off.has(day)) { if (!hol) return { sure, why }; if (!swaps) return { sure: false, why }; }
       // 쉬는 요일이 공휴일이라 열었다면 그다음 첫 평일(또는 비공휴일)에 쉰다
       else if (swaps && !hol) for (let i = 1; i < 8; i++) {
@@ -71,13 +75,13 @@ export function closedOn(text, date, holidays = {}) {
         if (off.has(dow(d)) && holidays[d] && !(/평일/.test(text) && [0, 6].includes(day))) return { sure, why: '정기 휴무일이 공휴일이어서 오늘 대신' };
       }
     }
-    const nth = line.match(/((?:\d{1,2}월[/·,\s]*)+)첫\s*번?째\s*([월화수목금토일])요일/);
-    if (nth && [...nth[1].matchAll(/\d+/g)].some(m => +m[0] === month) && day === DAY.indexOf(nth[2]) && +date.slice(8) <= 7) return { sure: !all, why: `${month}월 첫 번째 ${nth[2]}요일` };
-    if (!when && [...line.matchAll(/(\d{1,2})월\s*(\d{1,2})일/g)].some(m => +m[1] === month && +m[2] === +date.slice(8))) return { sure: !all, why: `${month}월 ${+date.slice(8)}일` };
+    const nth = line.match(/((?:\d{1,2}월[/·,\s]*)+|(?:매달|매월)\s*)첫\s*번?째\s*([월화수목금토일])요일/);
+    if (nth && (/매[달월]/.test(nth[1]) || [...nth[1].matchAll(/\d+/g)].some(m => +m[0] === month)) && day === DAY.indexOf(nth[2]) && +date.slice(8) <= 7) return { sure: !all && !part, why: `${month}월 첫 번째 ${nth[2]}요일` };
+    if (!when && [...line.matchAll(/(\d{1,2})월\s*(\d{1,2})일/g)].some(m => +m[1] === month && +m[2] === +date.slice(8))) return { sure: !all && !part, why: `${month}월 ${+date.slice(8)}일` };
     // 공휴일 이름은 '설날 전날', '설날', '설날 다음 날' 식이다. '시설'의 '설'은 명절이 아니다.
     const feast = hol && !/대체/.test(hol) && (hol.match(/설날|추석/) || [])[0];
     if (feast && (/명절/.test(line) || (feast === '추석' ? /추석/ : /(?<!시)설(?!명|치|비)/).test(line))) {
-      if (hol === feast || /연휴/.test(line)) return { sure: !all, why: hol === feast ? `${feast} 당일` : `${feast} 연휴` };
+      if (hol === feast || /연휴/.test(line)) return { sure: !all && !part, why: hol === feast ? `${feast} 당일` : `${feast} 연휴` };
       if (/명절/.test(line) && !/당일/.test(line)) return { sure: false, why: `${feast} 연휴` };
     }
   }
