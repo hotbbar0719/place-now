@@ -26,7 +26,7 @@ export const server = http.createServer(async (req, res) => {
       return p ? send(res, 200, await live(p)) : send(res, 400, { error: '지원하지 않는 장소입니다' });
     }
     const path = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-    if (!/^((data|icons)\/)?[\w-]+\.(html|json|js|css|png|webmanifest)$/.test(path)) return send(res, 404, { error: '없음' });
+    if (!/^((data|icons|vendor\/leaflet)\/)?[\w-]+\.(html|json|js|css|png|webmanifest)$/.test(path)) return send(res, 404, { error: '없음' });
     send(res, 200, await readFile(new URL(path, root)), path.split('.').pop());
   } catch (e) {
     if (e.code === 'ENOENT') return send(res, 404, { error: '없음' });
