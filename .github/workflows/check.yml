@@ -1,5 +1,10 @@
-name: 경기도 주차 자료 점검
-on: workflow_dispatch
+name: 자료 점검
+on:
+  workflow_dispatch:
+    inputs:
+      names:
+        description: '추가할 장소 이름 (쉼표로 구분). 비워 두면 경기도 주차 자료를 점검'
+        required: false
 permissions:
   contents: read
 jobs:
@@ -10,6 +15,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/check-gg.mjs
+      - if: inputs.names != ''
+        run: node scripts/find-places.mjs
+        env:
+          NAMES: ${{ inputs.names }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - if: inputs.names == ''
+        run: node scripts/check-gg.mjs
         env:
           GG_PARKING_KEY: ${{ secrets.GG_PARKING_KEY }}
