@@ -1,31 +1,1208 @@
 {
-"conditions":{"samsung": "삼성카드 있음", "members": "롯데멤버스카드 있음", "exam": "2027학년도 수험생", "everland": "에버랜드 제휴카드 있음"},
-"rideNames":{"Flash Pang Pang": "플래쉬 팡팡", "Magic Cookie House": "매직 쿠키 하우스", "Sky Cruise(Top)": "스카이 크루즈 (위)", "Sky Cruise(Bottom)": "스카이 크루즈 (아래)", "Thunder Falls": "썬더폴스", "Lenny's Magic School": "레니의 마법학교", "Rolling X-Train": "롤링 엑스 트레인", "Magic Swing": "매직 스윙", "Festival train": "페스티벌 트레인", "Robot Car": "로보트카", "Human Sky(Top)": "휴먼 스카이 (위)", "Human Sky(Bottom)": "휴먼 스카이 (아래)", "Boong Boong Car": "붕붕카", "Racing Coaster": "레이싱 코스터", "Dragon Coaster": "드래곤 코스터", "Lost Valley": "로스트밸리", "Sky Way(Top)": "스카이웨이 (위)", "Sky Way(Bottom)": "스카이웨이 (아래)", "Sky Dancing": "스카이댄싱", "Championship Rodeo": "챔피온쉽 로데오", "Bumper Car": "범퍼카", "Panda 2nd House": "판다 세컨하우스", "Safari World :The Wild": "사파리월드", "Shooting Ghost": "슈팅 고스트", "Panda World": "판다월드", "Royal Jubilee Carousel": "로얄 쥬빌리 캐로셀", "Double Rock Spin": "더블락스핀", "Flying Rescue": "플라잉 레스큐", "Columbus Adventure": "콜럼버스 대탐험", "Peter Pan": "피터팬", "Lily Dance": "릴리 댄스", "Amazon Express": "아마존 익스프레스", "Let’s Twist": "렛츠 트위스트", "Hurricane": "허리케인", "Gyro Drop": "자이로드롭", "Gyro Swing": "자이로스윙", "Gyro Spin": "자이로스핀", "French Revolution": "후렌치 레볼루션", "The Adventure of Sindbad": "신밧드의 모험", "Flume Ride": "후룸라이드", "Spinning Basket": "회전바구니", "World Monorail (Indoor Operation)": "월드모노레일 (실내)", "Flyventure": "플라이벤처", "Atlantis": "아트란티스", "Bumper Car (Adventure)": "범퍼카", "The Conquistador": "스페인 해적선", "Comet Express": "혜성특급", "Balloon Ride": "풍선비행", "Camelot Carrousel": "회전목마", "Pharaoh’s Fury": "파라오의 분노", "Kong X Godzilla The Ride": "콩X고질라 더 라이드", "Arcana Ride": "아르카나 라이드"},
-"places":[
-{"name": "롯데월드", "info": "롯데월드 어드벤처", "aliases": ["롯데월드 어드벤처", "롯데월드어드벤처", "잠실 롯데월드", "lotte world"], "area": "잠실 관광특구", "scope": "롯데월드, 롯데월드몰, 석촌호수 일대를 합친 값입니다. 놀이기구 대기시간은 아닙니다.", "parking": [{"name": "롯데월드 어드벤처 주차장", "fee": {"freeMin": 180, "overMax": 5000}, "note": "이용권 인증 시 3시간 무료, 넘으면 최대 5,000원. 이용권이 없으면 다른 요금이 적용됩니다.", "source": "seoulparking.com", "url": "https://seoulparking.com/places/lotte-world/", "checked": "2026-12-26"}, {"name": "롯데월드타워·롯데월드몰 주차장", "fee": {"stepMin": 10, "weekday": 600, "weekend": 800}, "note": "오전 10시~오후 8시 기본요금 기준. 쇼핑 할인은 넣지 않았습니다.", "source": "한국경제", "url": "https://www.hankyung.com/article/202609044667i", "checked": "2026-12-26"}], "tickets": {"who": "어른 1명", "types": ["1DAY", "After4"], "list": {"1DAY": 67000, "After4": 55000}, "offers": [{"name": "삼성카드 온라인 예매", "need": "samsung", "price": {"1DAY": 30150, "After4": 24750}, "until": "2026-12-31", "note": "본인만. 놀이공원 서비스가 있는 카드여야 하고 일부 카드는 제외됩니다.", "url": "https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3866", "official": true}, {"name": "수험생 할인", "need": "exam", "price": {"1DAY": 27000}, "until": "2026-12-31", "note": "매표소에서 수험표와 신분증 확인.", "url": "https://www.make2t.kr/2026/11/lotte-world-student-discount-2026.html"}, {"name": "롯데멤버스카드 50%", "need": "members", "price": {"1DAY": 33500}, "note": "본인만. 블로그에서 확인한 가격입니다.", "url": "https://foxcg.com/lotte-world-discount-guide/"}, {"name": "NOL(야놀자) 예매", "price": {"1DAY": 38500}, "until": "2027-01-03", "note": "쓸 수 있는 날짜를 예매 화면에서 확인하세요.", "url": "https://nol.yanolja.com/leisure/brand/22"}, {"name": "당일 온라인 예매", "price": {"1DAY": 46900}, "until": "2026-12-31", "note": "블로그에서 확인한 최저가입니다.", "url": "https://foxcg.com/lotte-world-discount-guide/"}], "checked": "2026-12-26", "buy": "https://adventure.lotteworld.com/"}, "chip": true, "park": "d8a17554-14d9-44a1-915a-035bfeff884c"},
-{"name": "스타필드 하남", "aliases": ["하남 스타필드", "하남스타필드", "아쿠아필드 하남", "스타필드"], "chip": true, "sigungu": "41450", "at": [37.5453, 127.2238], "noTicket": true, "parking": [{"name": "스타필드 하남 주차장", "fee": {"free": true}, "note": "공식 안내에 무료로 나와 있습니다.", "source": "스타필드 주차 안내", "url": "https://m.starfield.co.kr/hanam/store/parkingInfo?showMap=", "checked": "2026-12-26"}]},
-{"name": "스타필드 수원", "aliases": ["수원 스타필드"], "sigungu": "41111", "at": [37.2874, 126.9917], "noTicket": true, "parking": [{"name": "스타필드 수원 주차장", "fee": {"freeMin": 360, "stepMin": 10, "weekday": 500, "weekend": 500, "cap": 18000}, "note": "6시간 무료, 이후 10분당 500원, 하루 최대 18,000원.", "source": "스타필드 주차 안내", "url": "https://m.starfield.co.kr/suwon/store/parkingInfo", "checked": "2026-12-26"}]},
-{"name": "스타필드 고양", "aliases": ["고양 스타필드"], "sigungu": "41281", "at": [37.6467, 126.8954], "noTicket": true, "parking": [{"name": "스타필드 고양 주차장", "fee": {"free": true}, "note": "블로그에서 확인한 내용입니다.", "source": "glasswallet.com", "url": "https://glasswallet.com/blog/starfield-parking-fee-guide/", "checked": "2026-12-26"}]},
-{"name": "스타필드 안성", "aliases": ["안성 스타필드"], "sigungu": "41550", "at": [36.995, 127.148], "noTicket": true, "parking": [{"name": "스타필드 안성 주차장", "fee": {"free": true}, "note": "블로그에서 확인한 내용입니다.", "source": "glasswallet.com", "url": "https://glasswallet.com/blog/starfield-parking-fee-guide/", "checked": "2026-12-26"}]},
-{"name": "에버랜드", "aliases": ["용인 에버랜드", "everland"], "chip": true, "sigungu": "41461", "at": [37.294, 127.2026], "parking": [{"name": "에버랜드 정문 주차장", "fee": {"baseMin": 60, "baseFee": 2400, "stepMin": 30, "weekday": 1200, "weekend": 1200, "cap": 12000}, "note": "카카오T 정산 기준: 처음 60분 2,400원, 이후 30분당 1,200원, 하루 최대 12,000원. 그냥 정산하면 하루 최대 15,000원입니다. 예전 요금(10,000원)을 적은 글도 있으니 확인하세요.", "source": "WUBL.net", "url": "https://wubl.net/everland-parking/", "checked": "2026-12-26"}], "tickets": {"who": "어른 1명", "types": ["종일권"], "list": {"종일권": 55000}, "until": "2026-12-31", "checked": "2026-12-26", "buy": "https://reservation.everland.com/web/el.do?method=productMain", "note": "정가가 달마다 바뀝니다. 카드 없이 사는 온라인 예매가는 자료마다 32,000~45,000원으로 달라 넣지 않았으니 예매 화면에서 확인하세요.", "offers": [{"name": "제휴카드 스마트예약", "need": "everland", "price": {"종일권": 27500}, "until": "2026-12-31", "note": "본인만 50%. 동반인은 37,000원.", "official": true, "url": "https://reservation.everland.com/web/el.do?method=getProduct&top_menu_id=01&visit_date=&menu_id=01010100000000000002&high_menu_id=0101&forward_method=getProduct"}]}, "park": "b4dd937f-a79d-4b82-922f-e8ab0fbf5b5b"},
-{"name": "한국민속촌", "aliases": ["용인 민속촌", "민속촌"], "chip": true, "sigungu": "41463", "at": [37.2587, 127.1181], "parking": [{"name": "한국민속촌 주차장", "fee": {"flat": 2000}, "note": "소형차 하루 요금. 블로그가 공식 안내를 옮긴 요금입니다.", "source": "식스클린", "url": "https://six.cleanfairy.co.kr/%ED%95%9C%EA%B5%AD%EB%AF%BC%EC%86%8D%EC%B4%8C-%ED%95%A0%EC%9D%B8-%EC%9E%85%EC%9E%A5%EA%B6%8C-%EC%B2%B4%ED%97%98-%EC%A3%BC%EC%B0%A8/", "checked": "2026-12-26"}], "tickets": {"who": "어른 1명 종일권", "types": ["평일", "주말·공휴일"], "list": {"평일": 37000, "주말·공휴일": 39000}, "offers": [], "checked": "2026-12-26", "buy": "https://snsedit.com/koreanfolk/", "buyLabel": "가격 확인하기", "note": "2026년 10월 기준으로 블로그가 정리한 정가입니다. 공식 홈페이지의 ‘이달의 할인’도 확인하세요."}},
-{"name": "서울대공원", "aliases": ["과천 서울대공원", "서울동물원"], "area": "서울대공원", "sigungu": "41290", "at": [37.4275, 127.017]},
-{"name": "서울랜드", "aliases": ["과천 서울랜드"], "chip": true, "area": "서울대공원", "scope": "서울랜드, 서울대공원, 동물원 일대를 합친 값입니다.", "sigungu": "41290", "at": [37.4342, 127.02]},
-{"name": "광명동굴", "aliases": [], "sigungu": "41210", "at": [37.4265, 126.8663], "parking": [{"name": "광명동굴 제1·2주차장", "fee": {"flat": 3000}, "note": "일반 승용차 기준. 입구까지 오르막으로 약 8분 걷습니다.", "source": "WUBL.net", "url": "https://wubl.net/gwangmyeong-cave-parking/", "checked": "2026-12-26"}], "tickets": {"who": "어른 1명", "types": ["일반"], "list": {"일반": 10000}, "offers": [], "checked": "2026-12-26", "buy": "https://jjinflix.com/entry/2026-%EC%B5%9C%EC%8B%A0-%EA%B4%91%EB%AA%85%EB%8F%99%EA%B5%B4-%EC%9E%85%EC%9E%A5%EB%A3%8C%EC%99%80-%EC%98%88%EC%95%BD-%EB%B0%A9%EB%B2%95-%E2%80%93-%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%C2%B7%EC%A3%BC%EC%B0%A8%C2%B7%EA%B4%80%EB%9E%8C-%EC%86%8C%EC%9A%94%EC%8B%9C%EA%B0%84-%EC%B4%9D%EC%A0%95%EB%A6%AC", "buyLabel": "가격 확인하기", "note": "블로그에서 확인한 2026년 가격입니다. 광명시민은 50% 할인입니다."}},
-{"name": "킨텍스", "aliases": ["일산 킨텍스", "kintex"], "sigungu": "41287", "at": [37.6688, 126.7459]},
-{"name": "판교 현대백화점", "info": "현대백화점 판교점", "aliases": ["현대백화점 판교점", "판교", "판교역"], "sigungu": "41135", "at": [37.3927, 127.112], "noTicket": true},
-{"name": "수원화성", "info": "수원 화성", "aliases": ["화성행궁", "행궁동", "행리단길"], "tour": "수원화성", "sigungu": "41115", "at": [37.2816, 127.0141]},
-{"name": "남한산성", "info": "남한산성도립공원", "aliases": [], "tour": "남한산성", "sigungu": "41610", "at": [37.4788, 127.1823]},
-{"name": "화담숲", "aliases": ["곤지암 화담숲"], "sigungu": "41610", "at": [37.3385, 127.2937]},
-{"name": "두물머리", "info": "양평 두물머리", "aliases": ["양평 두물머리"], "sigungu": "41830", "at": [37.533, 127.317]},
-{"name": "헤이리", "info": "헤이리 예술마을", "aliases": ["파주 헤이리", "헤이리예술마을"], "tour": "헤이리", "sigungu": "41480", "at": [37.789, 126.6985]},
-{"name": "아침고요수목원", "aliases": ["가평 수목원"], "sigungu": "41820", "at": [37.7436, 127.3527]},
-{"name": "서울스카이", "info": "롯데월드타워 서울스카이", "aliases": ["롯데타워", "롯데월드타워", "석촌호수", "롯데타워 전망대"], "area": "잠실롯데타워·석촌호수", "scope": "롯데월드타워와 석촌호수 일대를 합친 값입니다.", "parking": [{"name": "롯데월드타워·롯데월드몰 주차장", "fee": {"stepMin": 10, "weekday": 600, "weekend": 800}, "note": "오전 10시~오후 8시 기본요금 기준. 관람객 할인은 넣지 않았습니다.", "source": "한국경제", "url": "https://www.hankyung.com/article/202609044667i", "checked": "2026-12-26"}], "tickets": {"who": "어른 1명", "types": ["일반"], "list": {"일반": 33000}, "offers": [], "checked": "2026-12-26", "note": "정가가 자료마다 29,000~33,000원으로 다릅니다. 예매 화면에서 확인하세요."}},
-{"name": "경복궁", "aliases": ["gyeongbokgung"], "area": "경복궁", "closedDow": 2, "scope": "경복궁과 바로 주변을 합친 값입니다.", "parking": [{"name": "경복궁 부설주차장", "fee": {"baseMin": 60, "baseFee": 3000, "stepMin": 10, "weekday": 800, "weekend": 800}, "note": "소형차 기준. 블로그가 공식 안내를 옮긴 요금입니다.", "source": "산채 라이프 연구소", "url": "https://sanche.co.kr/gyeongbokgung-ticket-hours-hanbok-guide/", "checked": "2026-12-26"}], "tickets": {"who": "어른 1명", "types": ["일반"], "list": {"일반": 3000}, "offers": [], "checked": "2026-12-26", "buy": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do", "note": "만 25~64세 내국인 기준. 2027년 인상 이야기가 있으니 새해에는 다시 확인하세요."}, "chip": true},
-{"name": "코엑스", "aliases": ["삼성역", "별마당도서관", "코엑스 아쿠아리움"], "area": "강남 MICE 관광특구"},
-{"name": "잠실야구장", "aliases": ["잠실종합운동장"], "area": "잠실종합운동장"},
-{"name": "남산타워", "info": "남산서울타워", "aliases": ["N서울타워", "남산서울타워"], "area": "남산공원"},
-{"name": "DDP", "info": "동대문디자인플라자(DDP)", "aliases": ["동대문디자인플라자"], "area": "DDP(동대문디자인플라자)"},
-{"name": "국립중앙박물관", "aliases": ["중박"], "area": "국립중앙박물관·용산가족공원"},
-{"name": "성수동", "info": "성수동 카페거리", "aliases": ["성수", "성수역"], "area": "성수카페거리"}
-]}
+ "conditions": {
+  "samsung": "삼성카드 있음",
+  "members": "롯데멤버스카드 있음",
+  "exam": "2027학년도 수험생",
+  "everland": "에버랜드 제휴카드 있음"
+ },
+ "rideNames": {
+  "Flash Pang Pang": "플래쉬 팡팡",
+  "Magic Cookie House": "매직 쿠키 하우스",
+  "Sky Cruise(Top)": "스카이 크루즈 (위)",
+  "Sky Cruise(Bottom)": "스카이 크루즈 (아래)",
+  "Thunder Falls": "썬더폴스",
+  "Lenny's Magic School": "레니의 마법학교",
+  "Rolling X-Train": "롤링 엑스 트레인",
+  "Magic Swing": "매직 스윙",
+  "Festival train": "페스티벌 트레인",
+  "Robot Car": "로보트카",
+  "Human Sky(Top)": "휴먼 스카이 (위)",
+  "Human Sky(Bottom)": "휴먼 스카이 (아래)",
+  "Boong Boong Car": "붕붕카",
+  "Racing Coaster": "레이싱 코스터",
+  "Dragon Coaster": "드래곤 코스터",
+  "Lost Valley": "로스트밸리",
+  "Sky Way(Top)": "스카이웨이 (위)",
+  "Sky Way(Bottom)": "스카이웨이 (아래)",
+  "Sky Dancing": "스카이댄싱",
+  "Championship Rodeo": "챔피온쉽 로데오",
+  "Bumper Car": "범퍼카",
+  "Panda 2nd House": "판다 세컨하우스",
+  "Safari World :The Wild": "사파리월드",
+  "Shooting Ghost": "슈팅 고스트",
+  "Panda World": "판다월드",
+  "Royal Jubilee Carousel": "로얄 쥬빌리 캐로셀",
+  "Double Rock Spin": "더블락스핀",
+  "Flying Rescue": "플라잉 레스큐",
+  "Columbus Adventure": "콜럼버스 대탐험",
+  "Peter Pan": "피터팬",
+  "Lily Dance": "릴리 댄스",
+  "Amazon Express": "아마존 익스프레스",
+  "Let’s Twist": "렛츠 트위스트",
+  "Hurricane": "허리케인",
+  "Gyro Drop": "자이로드롭",
+  "Gyro Swing": "자이로스윙",
+  "Gyro Spin": "자이로스핀",
+  "French Revolution": "후렌치 레볼루션",
+  "The Adventure of Sindbad": "신밧드의 모험",
+  "Flume Ride": "후룸라이드",
+  "Spinning Basket": "회전바구니",
+  "World Monorail (Indoor Operation)": "월드모노레일 (실내)",
+  "Flyventure": "플라이벤처",
+  "Atlantis": "아트란티스",
+  "Bumper Car (Adventure)": "범퍼카",
+  "The Conquistador": "스페인 해적선",
+  "Comet Express": "혜성특급",
+  "Balloon Ride": "풍선비행",
+  "Camelot Carrousel": "회전목마",
+  "Pharaoh’s Fury": "파라오의 분노",
+  "Kong X Godzilla The Ride": "콩X고질라 더 라이드",
+  "Arcana Ride": "아르카나 라이드"
+ },
+ "places": [
+  {
+   "name": "롯데월드",
+   "info": "롯데월드 어드벤처",
+   "aliases": [
+    "롯데월드 어드벤처",
+    "롯데월드어드벤처",
+    "잠실 롯데월드",
+    "lotte world"
+   ],
+   "area": "잠실 관광특구",
+   "scope": "롯데월드, 롯데월드몰, 석촌호수 일대를 합친 값입니다. 놀이기구 대기시간은 아닙니다.",
+   "parking": [
+    {
+     "name": "롯데월드 어드벤처 주차장",
+     "fee": {
+      "freeMin": 180,
+      "overMax": 5000
+     },
+     "note": "이용권 인증 시 3시간 무료, 넘으면 최대 5,000원. 이용권이 없으면 다른 요금이 적용됩니다.",
+     "source": "seoulparking.com",
+     "url": "https://seoulparking.com/places/lotte-world/",
+     "checked": "2026-12-26"
+    },
+    {
+     "name": "롯데월드타워·롯데월드몰 주차장",
+     "fee": {
+      "stepMin": 10,
+      "weekday": 600,
+      "weekend": 800
+     },
+     "note": "오전 10시~오후 8시 기본요금 기준. 쇼핑 할인은 넣지 않았습니다.",
+     "source": "한국경제",
+     "url": "https://www.hankyung.com/article/202609044667i",
+     "checked": "2026-12-26"
+    }
+   ],
+   "tickets": {
+    "who": "어른 1명",
+    "types": [
+     "1DAY",
+     "After4"
+    ],
+    "list": {
+     "1DAY": 67000,
+     "After4": 55000
+    },
+    "offers": [
+     {
+      "name": "삼성카드 온라인 예매",
+      "need": "samsung",
+      "price": {
+       "1DAY": 30150,
+       "After4": 24750
+      },
+      "until": "2026-12-31",
+      "note": "본인만. 놀이공원 서비스가 있는 카드여야 하고 일부 카드는 제외됩니다.",
+      "url": "https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3866",
+      "official": true
+     },
+     {
+      "name": "수험생 할인",
+      "need": "exam",
+      "price": {
+       "1DAY": 27000
+      },
+      "until": "2026-12-31",
+      "note": "매표소에서 수험표와 신분증 확인.",
+      "url": "https://www.make2t.kr/2026/11/lotte-world-student-discount-2026.html"
+     },
+     {
+      "name": "롯데멤버스카드 50%",
+      "need": "members",
+      "price": {
+       "1DAY": 33500
+      },
+      "note": "본인만. 블로그에서 확인한 가격입니다.",
+      "url": "https://foxcg.com/lotte-world-discount-guide/"
+     },
+     {
+      "name": "NOL(야놀자) 예매",
+      "price": {
+       "1DAY": 38500
+      },
+      "until": "2027-01-03",
+      "note": "쓸 수 있는 날짜를 예매 화면에서 확인하세요.",
+      "url": "https://nol.yanolja.com/leisure/brand/22"
+     },
+     {
+      "name": "당일 온라인 예매",
+      "price": {
+       "1DAY": 46900
+      },
+      "until": "2026-12-31",
+      "note": "블로그에서 확인한 최저가입니다.",
+      "url": "https://foxcg.com/lotte-world-discount-guide/"
+     }
+    ],
+    "checked": "2026-12-26",
+    "buy": "https://adventure.lotteworld.com/"
+   },
+   "chip": true,
+   "park": "d8a17554-14d9-44a1-915a-035bfeff884c"
+  },
+  {
+   "name": "스타필드 하남",
+   "aliases": [
+    "하남 스타필드",
+    "하남스타필드",
+    "아쿠아필드 하남",
+    "스타필드"
+   ],
+   "chip": true,
+   "sigungu": "41450",
+   "at": [
+    37.5453,
+    127.2238
+   ],
+   "noTicket": true,
+   "parking": [
+    {
+     "name": "스타필드 하남 주차장",
+     "fee": {
+      "free": true
+     },
+     "note": "공식 안내에 무료로 나와 있습니다.",
+     "source": "스타필드 주차 안내",
+     "url": "https://m.starfield.co.kr/hanam/store/parkingInfo?showMap=",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "name": "스타필드 수원",
+   "aliases": [
+    "수원 스타필드"
+   ],
+   "sigungu": "41111",
+   "at": [
+    37.2874,
+    126.9917
+   ],
+   "noTicket": true,
+   "parking": [
+    {
+     "name": "스타필드 수원 주차장",
+     "fee": {
+      "freeMin": 360,
+      "stepMin": 10,
+      "weekday": 500,
+      "weekend": 500,
+      "cap": 18000
+     },
+     "note": "6시간 무료, 이후 10분당 500원, 하루 최대 18,000원.",
+     "source": "스타필드 주차 안내",
+     "url": "https://m.starfield.co.kr/suwon/store/parkingInfo",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "name": "스타필드 고양",
+   "aliases": [
+    "고양 스타필드"
+   ],
+   "sigungu": "41281",
+   "at": [
+    37.6467,
+    126.8954
+   ],
+   "noTicket": true,
+   "parking": [
+    {
+     "name": "스타필드 고양 주차장",
+     "fee": {
+      "free": true
+     },
+     "note": "블로그에서 확인한 내용입니다.",
+     "source": "glasswallet.com",
+     "url": "https://glasswallet.com/blog/starfield-parking-fee-guide/",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "name": "스타필드 안성",
+   "aliases": [
+    "안성 스타필드"
+   ],
+   "sigungu": "41550",
+   "at": [
+    36.995,
+    127.148
+   ],
+   "noTicket": true,
+   "parking": [
+    {
+     "name": "스타필드 안성 주차장",
+     "fee": {
+      "free": true
+     },
+     "note": "블로그에서 확인한 내용입니다.",
+     "source": "glasswallet.com",
+     "url": "https://glasswallet.com/blog/starfield-parking-fee-guide/",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "name": "에버랜드",
+   "aliases": [
+    "용인 에버랜드",
+    "everland"
+   ],
+   "chip": true,
+   "sigungu": "41461",
+   "at": [
+    37.294,
+    127.2026
+   ],
+   "parking": [
+    {
+     "name": "에버랜드 정문 주차장",
+     "fee": {
+      "baseMin": 60,
+      "baseFee": 2400,
+      "stepMin": 30,
+      "weekday": 1200,
+      "weekend": 1200,
+      "cap": 12000
+     },
+     "note": "카카오T 정산 기준: 처음 60분 2,400원, 이후 30분당 1,200원, 하루 최대 12,000원. 그냥 정산하면 하루 최대 15,000원입니다. 예전 요금(10,000원)을 적은 글도 있으니 확인하세요.",
+     "source": "WUBL.net",
+     "url": "https://wubl.net/everland-parking/",
+     "checked": "2026-12-26"
+    }
+   ],
+   "tickets": {
+    "who": "어른 1명",
+    "types": [
+     "종일권"
+    ],
+    "list": {
+     "종일권": 55000
+    },
+    "until": "2026-12-31",
+    "checked": "2026-12-26",
+    "buy": "https://reservation.everland.com/web/el.do?method=productMain",
+    "note": "정가가 달마다 바뀝니다. 카드 없이 사는 온라인 예매가는 자료마다 32,000~45,000원으로 달라 넣지 않았으니 예매 화면에서 확인하세요.",
+    "offers": [
+     {
+      "name": "제휴카드 스마트예약",
+      "need": "everland",
+      "price": {
+       "종일권": 27500
+      },
+      "until": "2026-12-31",
+      "note": "본인만 50%. 동반인은 37,000원.",
+      "official": true,
+      "url": "https://reservation.everland.com/web/el.do?method=getProduct&top_menu_id=01&visit_date=&menu_id=01010100000000000002&high_menu_id=0101&forward_method=getProduct"
+     }
+    ]
+   },
+   "park": "b4dd937f-a79d-4b82-922f-e8ab0fbf5b5b"
+  },
+  {
+   "name": "한국민속촌",
+   "aliases": [
+    "용인 민속촌",
+    "민속촌"
+   ],
+   "chip": true,
+   "sigungu": "41463",
+   "at": [
+    37.2587,
+    127.1181
+   ],
+   "parking": [
+    {
+     "name": "한국민속촌 주차장",
+     "fee": {
+      "flat": 2000
+     },
+     "note": "소형차 하루 요금. 블로그가 공식 안내를 옮긴 요금입니다.",
+     "source": "식스클린",
+     "url": "https://six.cleanfairy.co.kr/%ED%95%9C%EA%B5%AD%EB%AF%BC%EC%86%8D%EC%B4%8C-%ED%95%A0%EC%9D%B8-%EC%9E%85%EC%9E%A5%EA%B6%8C-%EC%B2%B4%ED%97%98-%EC%A3%BC%EC%B0%A8/",
+     "checked": "2026-12-26"
+    }
+   ],
+   "tickets": {
+    "who": "어른 1명 종일권",
+    "types": [
+     "평일",
+     "주말·공휴일"
+    ],
+    "list": {
+     "평일": 37000,
+     "주말·공휴일": 39000
+    },
+    "offers": [],
+    "checked": "2026-12-26",
+    "buy": "https://snsedit.com/koreanfolk/",
+    "buyLabel": "가격 확인하기",
+    "note": "2026년 10월 기준으로 블로그가 정리한 정가입니다. 공식 홈페이지의 ‘이달의 할인’도 확인하세요."
+   }
+  },
+  {
+   "name": "서울대공원",
+   "aliases": [
+    "과천 서울대공원",
+    "서울동물원"
+   ],
+   "area": "서울대공원",
+   "sigungu": "41290",
+   "at": [
+    37.4275,
+    127.017
+   ]
+  },
+  {
+   "name": "서울랜드",
+   "aliases": [
+    "과천 서울랜드"
+   ],
+   "chip": true,
+   "area": "서울대공원",
+   "scope": "서울랜드, 서울대공원, 동물원 일대를 합친 값입니다.",
+   "sigungu": "41290",
+   "at": [
+    37.4342,
+    127.02
+   ]
+  },
+  {
+   "name": "광명동굴",
+   "aliases": [],
+   "sigungu": "41210",
+   "at": [
+    37.4265,
+    126.8663
+   ],
+   "parking": [
+    {
+     "name": "광명동굴 제1·2주차장",
+     "fee": {
+      "flat": 3000
+     },
+     "note": "일반 승용차 기준. 입구까지 오르막으로 약 8분 걷습니다.",
+     "source": "WUBL.net",
+     "url": "https://wubl.net/gwangmyeong-cave-parking/",
+     "checked": "2026-12-26"
+    }
+   ],
+   "tickets": {
+    "who": "어른 1명",
+    "types": [
+     "일반"
+    ],
+    "list": {
+     "일반": 10000
+    },
+    "offers": [],
+    "checked": "2026-12-26",
+    "buy": "https://jjinflix.com/entry/2026-%EC%B5%9C%EC%8B%A0-%EA%B4%91%EB%AA%85%EB%8F%99%EA%B5%B4-%EC%9E%85%EC%9E%A5%EB%A3%8C%EC%99%80-%EC%98%88%EC%95%BD-%EB%B0%A9%EB%B2%95-%E2%80%93-%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%C2%B7%EC%A3%BC%EC%B0%A8%C2%B7%EA%B4%80%EB%9E%8C-%EC%86%8C%EC%9A%94%EC%8B%9C%EA%B0%84-%EC%B4%9D%EC%A0%95%EB%A6%AC",
+    "buyLabel": "가격 확인하기",
+    "note": "블로그에서 확인한 2026년 가격입니다. 광명시민은 50% 할인입니다."
+   },
+   "closedDow": 1
+  },
+  {
+   "name": "킨텍스",
+   "aliases": [
+    "일산 킨텍스",
+    "kintex"
+   ],
+   "sigungu": "41287",
+   "at": [
+    37.6688,
+    126.7459
+   ]
+  },
+  {
+   "name": "판교 현대백화점",
+   "info": "현대백화점 판교점",
+   "aliases": [
+    "현대백화점 판교점",
+    "판교",
+    "판교역"
+   ],
+   "sigungu": "41135",
+   "at": [
+    37.3927,
+    127.112
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "수원화성",
+   "info": "수원 화성",
+   "aliases": [
+    "화성행궁",
+    "행궁동",
+    "행리단길"
+   ],
+   "tour": "수원화성",
+   "sigungu": "41115",
+   "at": [
+    37.2816,
+    127.0141
+   ]
+  },
+  {
+   "name": "남한산성",
+   "info": "남한산성도립공원",
+   "aliases": [],
+   "tour": "남한산성",
+   "sigungu": "41610",
+   "at": [
+    37.4788,
+    127.1823
+   ],
+   "closedDow": 1
+  },
+  {
+   "name": "화담숲",
+   "aliases": [
+    "곤지암 화담숲"
+   ],
+   "sigungu": "41610",
+   "at": [
+    37.3385,
+    127.2937
+   ],
+   "closedDow": 1
+  },
+  {
+   "name": "두물머리",
+   "info": "양평 두물머리",
+   "aliases": [
+    "양평 두물머리"
+   ],
+   "sigungu": "41830",
+   "at": [
+    37.533,
+    127.317
+   ]
+  },
+  {
+   "name": "헤이리",
+   "info": "헤이리 예술마을",
+   "aliases": [
+    "파주 헤이리",
+    "헤이리예술마을"
+   ],
+   "tour": "헤이리",
+   "sigungu": "41480",
+   "at": [
+    37.789,
+    126.6985
+   ]
+  },
+  {
+   "name": "아침고요수목원",
+   "aliases": [
+    "가평 수목원"
+   ],
+   "sigungu": "41820",
+   "at": [
+    37.7436,
+    127.3527
+   ]
+  },
+  {
+   "name": "서울스카이",
+   "info": "롯데월드타워 서울스카이",
+   "aliases": [
+    "롯데타워",
+    "롯데월드타워",
+    "석촌호수",
+    "롯데타워 전망대"
+   ],
+   "area": "잠실롯데타워·석촌호수",
+   "scope": "롯데월드타워와 석촌호수 일대를 합친 값입니다.",
+   "parking": [
+    {
+     "name": "롯데월드타워·롯데월드몰 주차장",
+     "fee": {
+      "stepMin": 10,
+      "weekday": 600,
+      "weekend": 800
+     },
+     "note": "오전 10시~오후 8시 기본요금 기준. 관람객 할인은 넣지 않았습니다.",
+     "source": "한국경제",
+     "url": "https://www.hankyung.com/article/202609044667i",
+     "checked": "2026-12-26"
+    }
+   ],
+   "tickets": {
+    "who": "어른 1명",
+    "types": [
+     "일반"
+    ],
+    "list": {
+     "일반": 33000
+    },
+    "offers": [],
+    "checked": "2026-12-26",
+    "note": "정가가 자료마다 29,000~33,000원으로 다릅니다. 예매 화면에서 확인하세요."
+   }
+  },
+  {
+   "name": "경복궁",
+   "aliases": [
+    "gyeongbokgung"
+   ],
+   "area": "경복궁",
+   "closedDow": 2,
+   "scope": "경복궁과 바로 주변을 합친 값입니다.",
+   "parking": [
+    {
+     "name": "경복궁 부설주차장",
+     "fee": {
+      "baseMin": 60,
+      "baseFee": 3000,
+      "stepMin": 10,
+      "weekday": 800,
+      "weekend": 800
+     },
+     "note": "소형차 기준. 블로그가 공식 안내를 옮긴 요금입니다.",
+     "source": "산채 라이프 연구소",
+     "url": "https://sanche.co.kr/gyeongbokgung-ticket-hours-hanbok-guide/",
+     "checked": "2026-12-26"
+    }
+   ],
+   "tickets": {
+    "who": "어른 1명",
+    "types": [
+     "일반"
+    ],
+    "list": {
+     "일반": 3000
+    },
+    "offers": [],
+    "checked": "2026-12-26",
+    "buy": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do",
+    "note": "만 25~64세 내국인 기준. 2027년 인상 이야기가 있으니 새해에는 다시 확인하세요."
+   },
+   "chip": true
+  },
+  {
+   "name": "코엑스",
+   "aliases": [
+    "삼성역",
+    "별마당도서관",
+    "코엑스몰",
+    "스타필드 코엑스"
+   ],
+   "area": "강남 MICE 관광특구"
+  },
+  {
+   "name": "잠실야구장",
+   "aliases": [
+    "잠실종합운동장"
+   ],
+   "area": "잠실종합운동장"
+  },
+  {
+   "name": "남산타워",
+   "info": "남산서울타워",
+   "aliases": [
+    "N서울타워",
+    "남산서울타워"
+   ],
+   "area": "남산공원"
+  },
+  {
+   "name": "DDP",
+   "info": "동대문디자인플라자(DDP)",
+   "aliases": [
+    "동대문디자인플라자"
+   ],
+   "area": "DDP(동대문디자인플라자)"
+  },
+  {
+   "name": "국립중앙박물관",
+   "aliases": [
+    "중박"
+   ],
+   "area": "국립중앙박물관·용산가족공원"
+  },
+  {
+   "name": "성수동",
+   "info": "성수동 카페거리",
+   "aliases": [
+    "성수",
+    "성수역"
+   ],
+   "area": "성수카페거리"
+  },
+  {
+   "name": "캐리비안베이",
+   "aliases": [
+    "캐비",
+    "용인 캐리비안베이"
+   ],
+   "sigungu": "41461",
+   "at": [
+    37.2933,
+    127.2013
+   ]
+  },
+  {
+   "name": "광교호수공원",
+   "aliases": [
+    "광교",
+    "수원 광교호수공원",
+    "원천호수"
+   ],
+   "sigungu": "41117",
+   "at": [
+    37.275,
+    127.0653
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "일산호수공원",
+   "aliases": [
+    "호수공원",
+    "고양 호수공원"
+   ],
+   "sigungu": "41285",
+   "at": [
+    37.6571,
+    126.7639
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "국립과천과학관",
+   "aliases": [
+    "과천과학관",
+    "과학관"
+   ],
+   "sigungu": "41290",
+   "at": [
+    37.4381,
+    127.0058
+   ],
+   "closedDow": 1
+  },
+  {
+   "name": "여주 프리미엄 아울렛",
+   "info": "신세계사이먼 여주 프리미엄 아울렛",
+   "aliases": [
+    "여주아울렛",
+    "신세계 여주아울렛"
+   ],
+   "sigungu": "41670",
+   "at": [
+    37.242,
+    127.6128
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "파주 프리미엄 아울렛",
+   "info": "신세계사이먼 파주 프리미엄 아울렛",
+   "aliases": [
+    "신세계 파주아울렛",
+    "파주아울렛"
+   ],
+   "sigungu": "41480",
+   "at": [
+    37.7694,
+    126.6965
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "롯데아울렛 이천점",
+   "info": "롯데프리미엄아울렛 이천점",
+   "aliases": [
+    "이천 롯데아울렛",
+    "이천아울렛",
+    "롯데프리미엄아울렛 이천점"
+   ],
+   "sigungu": "41500",
+   "at": [
+    37.2422,
+    127.4
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "롯데아울렛 파주점",
+   "info": "롯데프리미엄아울렛 파주점",
+   "aliases": [
+    "파주 롯데아울렛",
+    "롯데프리미엄아울렛 파주점"
+   ],
+   "sigungu": "41480",
+   "at": [
+    37.7178,
+    126.6938
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "현대아울렛 김포점",
+   "info": "현대프리미엄아울렛 김포점",
+   "aliases": [
+    "김포 현대아울렛",
+    "김포아울렛",
+    "현대프리미엄아울렛 김포점"
+   ],
+   "sigungu": "41570",
+   "at": [
+    37.5972,
+    126.7852
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "현대아울렛 남양주점",
+   "info": "현대프리미엄아울렛 스페이스원",
+   "aliases": [
+    "스페이스원",
+    "현대프리미엄아울렛 스페이스원",
+    "남양주 현대아울렛",
+    "다산 현대아울렛"
+   ],
+   "sigungu": "41360",
+   "at": [
+    37.6163,
+    127.1524
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "임진각",
+   "info": "파주 임진각(평화누리공원)",
+   "aliases": [
+    "임진각 평화누리공원",
+    "파주 임진각",
+    "평화누리공원"
+   ],
+   "sigungu": "41480",
+   "at": [
+    37.8895,
+    126.7402
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "포천아트밸리",
+   "aliases": [
+    "아트밸리"
+   ],
+   "sigungu": "41650",
+   "at": [
+    37.9238,
+    127.239
+   ]
+  },
+  {
+   "name": "허브아일랜드",
+   "aliases": [
+    "포천 허브아일랜드"
+   ],
+   "sigungu": "41650",
+   "at": [
+    37.9659,
+    127.1317
+   ]
+  },
+  {
+   "name": "쁘띠프랑스",
+   "aliases": [
+    "가평 쁘띠프랑스",
+    "프티프랑스"
+   ],
+   "sigungu": "41820",
+   "at": [
+    37.715,
+    127.4906
+   ]
+  },
+  {
+   "name": "벽초지수목원",
+   "aliases": [
+    "파주 벽초지수목원",
+    "벽초지"
+   ],
+   "sigungu": "41480",
+   "at": [
+    37.8014,
+    126.8741
+   ]
+  },
+  {
+   "name": "산정호수",
+   "info": "포천 산정호수",
+   "aliases": [
+    "포천 산정호수"
+   ],
+   "sigungu": "41650",
+   "at": [
+    38.0655,
+    127.3144
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "물향기수목원",
+   "aliases": [
+    "오산 물향기수목원"
+   ],
+   "sigungu": "41370",
+   "at": [
+    37.1674,
+    127.0622
+   ],
+   "closedDow": 1
+  },
+  {
+   "name": "안성팜랜드",
+   "aliases": [
+    "팜랜드"
+   ],
+   "sigungu": "41550",
+   "at": [
+    36.9921,
+    127.1944
+   ]
+  },
+  {
+   "name": "국립수목원",
+   "aliases": [
+    "광릉수목원",
+    "포천 국립수목원"
+   ],
+   "sigungu": "41650",
+   "at": [
+    37.7595,
+    127.1689
+   ],
+   "closedDow": 1
+  },
+  {
+   "name": "렛츠런파크 서울",
+   "aliases": [
+    "과천 경마장",
+    "경마공원",
+    "서울경마공원"
+   ],
+   "sigungu": "41290",
+   "at": [
+    37.444,
+    127.0086
+   ]
+  },
+  {
+   "name": "오이도",
+   "aliases": [
+    "시흥 오이도",
+    "오이도 빨강등대"
+   ],
+   "sigungu": "41390",
+   "at": [
+    37.3455,
+    126.6875
+   ],
+   "noTicket": true
+  },
+  {
+   "name": "더현대 서울",
+   "aliases": [
+    "더현대",
+    "여의도 더현대",
+    "현대백화점 여의도"
+   ],
+   "area": "여의도",
+   "scope": "더현대 서울을 포함한 여의도 상권 전체의 값입니다. 백화점 안의 인원이 아닙니다.",
+   "noTicket": true
+  },
+  {
+   "name": "롯데월드 아쿠아리움",
+   "aliases": [
+    "잠실 아쿠아리움"
+   ],
+   "area": "잠실롯데타워·석촌호수",
+   "scope": "롯데월드타워와 석촌호수 일대를 합친 값입니다. 아쿠아리움 안의 인원이 아닙니다."
+  },
+  {
+   "name": "롯데월드몰",
+   "aliases": [
+    "잠실 롯데몰",
+    "잠실 롯데월드몰",
+    "롯데몰 잠실"
+   ],
+   "area": "잠실롯데타워·석촌호수",
+   "scope": "롯데월드몰, 롯데월드타워, 석촌호수 일대를 합친 값입니다.",
+   "noTicket": true
+  },
+  {
+   "name": "창덕궁",
+   "info": "창덕궁과 후원",
+   "aliases": [
+    "창덕궁 후원",
+    "비원"
+   ],
+   "area": "창덕궁·종묘",
+   "scope": "창덕궁과 종묘 일대를 합친 값입니다.",
+   "closedDow": 1
+  },
+  {
+   "name": "창경궁",
+   "aliases": [],
+   "area": "창덕궁·종묘",
+   "scope": "창덕궁, 창경궁, 종묘 일대를 합친 값입니다.",
+   "closedDow": 1
+  },
+  {
+   "name": "종묘",
+   "aliases": [],
+   "area": "창덕궁·종묘",
+   "scope": "창덕궁과 종묘 일대를 합친 값입니다.",
+   "closedDow": 2
+  },
+  {
+   "name": "덕수궁",
+   "aliases": [],
+   "area": "광화문·덕수궁",
+   "scope": "광화문과 덕수궁 일대를 합친 값입니다. 궁 안의 인원이 아닙니다.",
+   "closedDow": 1
+  },
+  {
+   "name": "서울식물원",
+   "aliases": [
+    "마곡 식물원"
+   ],
+   "area": "서울식물원·마곡나루역",
+   "scope": "서울식물원과 마곡나루역 일대를 합친 값입니다."
+  },
+  {
+   "name": "어린이대공원",
+   "info": "서울어린이대공원",
+   "aliases": [
+    "서울어린이대공원",
+    "능동 어린이대공원"
+   ],
+   "area": "어린이대공원",
+   "noTicket": true
+  },
+  {
+   "name": "하늘공원",
+   "aliases": [
+    "상암 하늘공원"
+   ],
+   "area": "월드컵공원",
+   "scope": "하늘공원이 있는 월드컵공원 전체의 값입니다.",
+   "noTicket": true
+  },
+  {
+   "name": "롯데백화점 본점",
+   "aliases": [
+    "명동 롯데백화점",
+    "롯데백화점 명동"
+   ],
+   "area": "명동 관광특구",
+   "scope": "명동 관광특구 전체의 값입니다. 백화점 안의 인원이 아닙니다.",
+   "noTicket": true
+  },
+  {
+   "name": "국립민속박물관",
+   "aliases": [
+    "민속박물관"
+   ],
+   "area": "경복궁",
+   "scope": "경복궁과 바로 주변을 합친 값입니다.",
+   "noTicket": true
+  },
+  {
+   "name": "전쟁기념관",
+   "aliases": [
+    "용산 전쟁기념관"
+   ],
+   "area": "삼각지역",
+   "scope": "가까운 삼각지역 일대의 값입니다. 기념관 안의 인원이 아닙니다.",
+   "noTicket": true,
+   "closedDow": 1
+  },
+  {
+   "name": "코엑스 아쿠아리움",
+   "aliases": [
+    "삼성역 아쿠아리움"
+   ],
+   "area": "강남 MICE 관광특구",
+   "scope": "코엑스와 삼성역 일대를 합친 값입니다. 아쿠아리움 안의 인원이 아닙니다."
+  }
+ ],
+ "areaAliases": {
+  "여의도": [
+   "IFC몰",
+   "여의도역"
+  ],
+  "여의도한강공원": [
+   "여의나루"
+  ],
+  "홍대 관광특구": [
+   "홍대",
+   "홍대거리"
+  ],
+  "홍대입구역(2호선)": [
+   "홍대입구"
+  ],
+  "강남역": [
+   "강남",
+   "강남대로"
+  ],
+  "신촌·이대역": [
+   "신촌",
+   "이대"
+  ],
+  "명동 관광특구": [
+   "명동"
+  ],
+  "이태원 관광특구": [
+   "이태원"
+  ],
+  "동대문 관광특구": [
+   "동대문"
+  ],
+  "고속터미널역": [
+   "고터",
+   "고속버스터미널",
+   "센트럴시티",
+   "신세계백화점 강남점",
+   "강남 신세계"
+  ],
+  "영등포 타임스퀘어": [
+   "타임스퀘어",
+   "영등포",
+   "영등포역"
+  ],
+  "용산역": [
+   "용산",
+   "용산 아이파크몰",
+   "아이파크몰"
+  ],
+  "고척돔": [
+   "고척스카이돔"
+  ],
+  "광화문광장": [
+   "광화문",
+   "세종문화회관"
+  ],
+  "북촌한옥마을": [
+   "안국역"
+  ],
+  "압구정로데오거리": [
+   "압구정",
+   "도산공원"
+  ],
+  "청담동 명품거리": [
+   "청담"
+  ],
+  "건대입구역": [
+   "건대",
+   "커먼그라운드"
+  ],
+  "합정역": [
+   "합정"
+  ],
+  "망원한강공원": [
+   "망원"
+  ],
+  "김포공항": [
+   "롯데몰 김포공항점",
+   "김포공항 롯데몰"
+  ],
+  "반포한강공원": [
+   "세빛섬",
+   "잠수교"
+  ],
+  "가로수길": [
+   "신사역",
+   "신사동"
+  ],
+  "혜화역": [
+   "대학로"
+  ],
+  "남대문시장": [
+   "남대문"
+  ],
+  "보신각": [
+   "종각",
+   "종각역"
+  ],
+  "오목교역·목동운동장": [
+   "목동",
+   "현대백화점 목동점"
+  ],
+  "장지역": [
+   "가든파이브"
+  ],
+  "남산공원": [
+   "남산"
+  ],
+  "월드컵공원": [
+   "노을공원",
+   "서울월드컵경기장",
+   "상암월드컵경기장"
+  ],
+  "청량리 제기동 일대 전통시장": [
+   "경동시장",
+   "청량리",
+   "청량리역"
+  ],
+  "연남동": [
+   "연트럴파크",
+   "경의선숲길"
+  ],
+  "잠실역": [
+   "잠실"
+  ],
+  "DMC(디지털미디어시티)": [
+   "상암"
+  ],
+  "서울숲공원": [
+   "서울숲"
+  ],
+  "성신여대입구역": [
+   "성신여대"
+  ],
+  "서울역": [
+   "서울역 롯데마트"
+  ],
+  "송리단길·호수단길": [
+   "송리단길"
+  ],
+  "올림픽공원": [
+   "올공"
+  ]
+ }
+}

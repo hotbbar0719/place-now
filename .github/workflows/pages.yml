@@ -34,6 +34,8 @@ jobs:
           SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           GG_PARKING_KEY: ${{ secrets.GG_PARKING_KEY }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      # 화면과 규칙 파일의 버전이 어긋나지 않게 배포마다 표시를 바꾼다
+      - run: sed -i "s/__V__/${GITHUB_SHA::7}/" public/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

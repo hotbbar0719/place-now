@@ -28,8 +28,9 @@ if (Object.keys(snap.places).length) console.log(`주차 ${count('parking')} / �
 await writeFile(data('live'), JSON.stringify(snap));
 
 const all = Object.fromEntries(await Promise.all(['places', 'baseline', 'recent', 'holidays', 'live', 'areas'].map(async f => [f, JSON.parse(await readFile(data(f)))])));
+const logic = (await readFile(new URL('logic.js', pub), 'utf8')).replace(/^export /gm, '');
 const html = await readFile(new URL('index.html', pub), 'utf8');
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 await writeFile(new URL('../dist/place-now.html', import.meta.url),
-  html.replace(/<!--pwa-->.*<!--\/pwa-->\n/, '').replace('<script>\n{', () => `<script>window.PN_DATA=${JSON.stringify(all).replace(/</g, '\\u003c')}</script>\n<script>\n{`));
+  html.replace(/<!--pwa-->.*<!--\/pwa-->\n/, '').replace(/<script type="module">\nimport .*\n/, () => `<script>window.PN_DATA=${JSON.stringify(all).replace(/</g, '\\u003c')}</script>\n<script type="module">\n${logic}\n`));
 console.log('최신 자료:', recent.areas['잠실 관광특구'].at(-1).join(' '), '| 실시간 정보', Object.keys(snap.places).length, '곳');
