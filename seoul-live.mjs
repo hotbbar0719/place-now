@@ -17,6 +17,18 @@ export function parseLots(list) {
   }).sort((a, b) => b.free - a.free);
 }
 
+// 주변 행사, 도로 흐름, 사고·통제. 같은 응답에 함께 들어 있다. 비어 있으면 빈 배열이나 빈 문자열로 올 때가 많다.
+const list = v => (Array.isArray(v) ? v : v && typeof v === 'object' ? [v] : []);
+const t = v => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+export function parseCity(d) {
+  const road = list(d.ROAD_TRAFFIC_STTS?.AVG_ROAD_DATA ?? d.ROAD_TRAFFIC_STTS)[0] ?? {};
+  return {
+    road: t(road.ROAD_TRAFFIC_IDX) ? { level: t(road.ROAD_TRAFFIC_IDX), msg: t(road.ROAD_MSG), speed: num(road.ROAD_TRAFFIC_SPD), time: t(road.ROAD_TRAFFIC_TIME) } : null,
+    blocks: list(d.ACDNT_CNTRL_STTS).filter(x => t(x.ACDNT_INFO)).slice(0, 3).map(x => ({ type: t(x.ACDNT_TYPE), info: t(x.ACDNT_INFO), until: t(x.EXP_CLR_DT) })),
+    events: list(d.EVENT_STTS).filter(x => t(x.EVENT_NM)).map(x => ({ name: t(x.EVENT_NM), period: t(x.EVENT_PERIOD), place: t(x.EVENT_PLACE), url: t(x.URL), free: t(x.PAY_YN) }))
+  };
+}
+
 export function parseCityData(json) {
   const d = json?.CITYDATA;
   if (!d) throw new Error(json?.RESULT?.['RESULT.MESSAGE'] || json?.RESULT?.MESSAGE || '서울시 응답을 읽을 수 없습니다');
@@ -25,6 +37,7 @@ export function parseCityData(json) {
     connected: true,
     now: p?.PPLTN_TIME ? [p.PPLTN_TIME, p.AREA_CONGEST_LVL, Math.round((+p.AREA_PPLTN_MIN + +p.AREA_PPLTN_MAX) / 2)] : null,
     lots: parseLots(d.PRK_STTS),
+    city: parseCity(d),
     lotsWithoutLive: (Array.isArray(d.PRK_STTS) ? d.PRK_STTS : []).filter(x => x.CUR_PRK_YN !== 'Y').length
   };
 }

@@ -1,25 +1,45 @@
-# 10분마다(실제로는 GitHub 사정에 따라 더 드물게) 최신 자료로 웹앱을 다시 만들어 GitHub Pages에 올린다. 키가 없어도 돌아가고, 있으면 그만큼 정보가 늘어난다.
+# 최신 자료로 웹앱을 다시 만들어 GitHub Pages에 올린다. 키가 없어도 돌아가고, 있으면 그만큼 정보가 늘어난다.
+# GitHub 예약(schedule)은 붐비면 건너뛰는 일이 많아, 한 번 돌 때마다 10분 뒤의 다음 실행을 스스로 부른다(next).
+# 기다리는 일은 환경 'wait-10min'의 대기 타이머가 맡아 실행 컴퓨터를 차지하지 않는다. 예약은 이어달리기가 끊겼을 때 다시 잇는 용도다.
 name: 웹앱 갱신
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '3-59/10 * * * *' # GitHub가 예약을 자주 건너뛰어서 넉넉히 시도한다
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
+  # 새벽 1~6시에는 한 시간에 한 번만 새로 만든다
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - id: g
+        run: |
+          h=$(TZ=Asia/Seoul date +%-H); m=$(date +%-M); run=yes
+          if [ "$GITHUB_EVENT_NAME" != push ] && [ $h -ge 1 ] && [ $h -lt 6 ] && [ $m -ge 12 ]; then run=no; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"; echo "KST $h시 $m분 → $run"
   deploy:
+    needs: gate
+    if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: write # 대기시간 기록을 data 브랜치에 저장
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,16 +49,55 @@ jobs:
       # 실패해도 저장소에 있는 평균값으로 계속한다
       - run: node scripts/build-data.mjs
         continue-on-error: true
+      # 접속 오류를 '기록 없음'으로 착각해 덮어쓰지 않도록, 브랜치가 정말 없을 때(2)만 새로 만든다
+      - name: 대기시간 기록 받기
+        continue-on-error: true
+        run: |
+          code=0; git ls-remote --exit-code --heads "$REPO_URL" data > /dev/null || code=$?
+          if [ $code = 0 ]; then git clone -q --depth 1 -b data "$REPO_URL" "$RUNNER_TEMP/store"
+          elif [ $code = 2 ]; then git init -q "$RUNNER_TEMP/store"; git -C "$RUNNER_TEMP/store" remote add origin "$REPO_URL"
+          else exit 1; fi
+          echo "WAITS_DIR=$RUNNER_TEMP/store" >> "$GITHUB_ENV"
       - run: node scripts/refresh.mjs
         env:
           SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           GG_PARKING_KEY: ${{ secrets.GG_PARKING_KEY }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      # 저장소가 불어나지 않게 data 브랜치는 늘 커밋 하나로 둔다. 날짜별 파일은 그 안에 모두 남는다.
+      - name: 대기시간 기록 저장
+        if: env.WAITS_DIR != ''
+        continue-on-error: true
+        run: |
+          cd "$WAITS_DIR"; [ -n "$(git status --porcelain)" ] || exit 0
+          git checkout -q --orphan fresh; git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "놀이기구 대기시간 기록"
+          git push -q -f origin HEAD:data
       # 화면과 규칙 파일의 버전이 어긋나지 않게 배포마다 표시를 바꾼다
-      - run: sed -i "s/__V__/${GITHUB_SHA::7}/" public/index.html
+      - run: sed -i "s/__V__/${GITHUB_SHA::7}/g" public/index.html public/explore.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v5
+  next:
+    needs: [gate, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: wait-10min # Settings → Environments → wait-10min → Wait timer 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: repos/${{ github.repository }}/actions
+    steps:
+      - name: 다음 실행 부르기
+        run: |
+          at=$(gh api "$RUNS/runs/$GITHUB_RUN_ID" --jq .created_at); age=$(( $(date +%s) - $(date -d "$at" +%s) ))
+          # 대기 타이머가 없으면 쉬지 않고 돌게 되므로 멈춘다
+          if [ $age -lt 480 ]; then echo "::notice::wait-10min 환경에 대기 타이머(10분)를 켜면 10분마다 이어서 돕니다"; exit 0; fi
+          # 나보다 늦게 시작한 실행이 있으면 그쪽이 이어 간다 (두 줄로 늘어나지 않게)
+          newer=$(gh api "$RUNS/workflows/pages.yml/runs?per_page=30" --jq "[.workflow_runs[] | select(.created_at > \"$at\")] | length")
+          if [ "$newer" -gt 0 ]; then echo "더 늦게 시작한 실행이 이어 갑니다"; exit 0; fi
+          gh workflow run pages.yml -R "$GITHUB_REPOSITORY" --ref main; echo "다음 실행을 불렀습니다 (${age}초 만)"

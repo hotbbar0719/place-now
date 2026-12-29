@@ -1,15 +1,17 @@
-// 정지 화면(공유 페이지)과 파일 하나짜리 버전에 넣을 최신 자료를 만든다: recent.json, live.json, dist/place-now.html
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+// 웹앱에 올릴 최신 자료를 만든다: recent.json, live.json, waits.json
+import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { buildRecent, kstDate } from '../feed.mjs';
 import { fetchRides } from '../rides.mjs';
+import { record } from '../waits.mjs';
 if (existsSync('.env')) process.loadEnvFile('.env');
 const { live, places } = await import('../live.mjs');
+const { eventsOn } = await import('../public/logic.js');
 
 const pub = new URL('../public/', import.meta.url), data = f => new URL(`data/${f}.json`, pub);
 const recent = await buildRecent();
 await writeFile(data('recent'), JSON.stringify(recent));
-const snap = { at: new Date().toISOString(), places: {}, rides: {} };
+const snap = { at: new Date().toISOString(), places: {}, rides: {}, city: {} };
 for (const p of [...places.values()].filter(p => p.park))
   try { snap.rides[p.name] = await fetchRides(p.park, kstDate()); } catch (e) { console.error(p.name, e.message); }
 // 지난번에 올린 자료를 받아 하루 단위 정보는 다시 쓴다
@@ -25,12 +27,21 @@ if (process.env.SEOUL_API_KEY || process.env.GG_PARKING_KEY || process.env.DATA_
 }
 const count = f => { const l = Object.values(snap.places).map(x => x[f]); return `${l.filter(x => x === 'ok').length}곳 성공, ${l.filter(x => x === 'error').length}곳 실패`; };
 if (Object.keys(snap.places).length) console.log(`주차 ${count('parking')} / 예측 ${count('tour')} / 관광안내 ${count('guide')}`);
+// 행사·도로는 구역마다 한 번만 담는다. 행사는 끝난 것과 먼 것을 빼고 8개까지
+for (const [name, l] of Object.entries(snap.places)) { const c = l.city, area = places.get(name).area; delete l.city; if (c) snap.city[area] ??= { ...c, events: eventsOn(c.events, kstDate()).slice(0, 8).map(({ on, days, from, to, ...e }) => e) }; }
+const city = Object.values(snap.city);
+if (city.length) console.log(`도로 ${city.filter(c => c.road).length}곳, 행사 ${city.filter(c => c.events.length).length}곳, 통제 ${city.filter(c => c.blocks.length).length}곳`);
 await writeFile(data('live'), JSON.stringify(snap));
 
-const all = Object.fromEntries(await Promise.all(['places', 'baseline', 'recent', 'holidays', 'live', 'areas'].map(async f => [f, JSON.parse(await readFile(data(f)))])));
-const logic = (await readFile(new URL('logic.js', pub), 'utf8')).replace(/^export /gm, '');
-const html = await readFile(new URL('index.html', pub), 'utf8');
-await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
-await writeFile(new URL('../dist/place-now.html', import.meta.url),
-  html.replace(/<!--pwa-->.*<!--\/pwa-->\n/, '').replace(/<script type="module">\nimport .*\n/, () => `<script>window.PN_DATA=${JSON.stringify(all).replace(/</g, '\\u003c')}</script>\n<script type="module">\n${logic}\n`));
+// 대기시간 기록: 저장할 곳(WAITS_DIR)이 없으면 지난번에 올린 요약을 그대로 둔다
+const site = repo && `https://${owner}.github.io/${repo}/data/waits.json?t=${Date.now()}`;
+let waits = site ? await fetch(site, { signal: AbortSignal.timeout(10000) }).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+if (process.env.WAITS_DIR) {
+  const holidays = JSON.parse(await readFile(data('holidays'))), now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  waits = {};
+  for (const [name, pack] of Object.entries(snap.rides)) { const s = await record(process.env.WAITS_DIR, name, pack, now, holidays); if (s) { waits[name] = s; console.log('대기시간 기록', name, `평일 ${s.days.on}일, 휴일 ${s.days.off}일, 오늘`, JSON.stringify(s.today)); } }
+}
+if (waits) await writeFile(data('waits'), JSON.stringify(waits));
+
+
 console.log('최신 자료:', recent.areas['잠실 관광특구'].at(-1).join(' '), '| 실시간 정보', Object.keys(snap.places).length, '곳');

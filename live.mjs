@@ -33,7 +33,7 @@ export async function live(p, prev = {}) {
   await Promise.all([
     p.area && seoul && run('parking', async () => {
       const s = await cached(`seoul:${p.area}`, 3 * 60e3, () => fetchLive(p.area, seoul));
-      out.now = s.now; out.lots.push(...s.lots);
+      out.now = s.now; out.lots.push(...s.lots); out.city = s.city;
     }),
     p.sigungu && gg && run('parking', async () => {
       const { info, avail } = await cached('gg', 5 * 60e3, () => fetchGgParking(gg));
