@@ -219,14 +219,16 @@ function weather(){
 }
 const starBtn=()=>{const on=favs.includes(place.name);return `<button type="button" id="star" aria-pressed="${on}">${on?'내 장소에서 빼기':'내 장소에 담기'}</button>`};
 // 놀이기구: 화면에서 직접 받고, 막힌 화면에서는 3시간 안에 저장한 값만 쓴다
+// 구역을 숨길 때는 늘 바로 가기 메뉴도 함께 맞춘다
+const noRides=()=>{$('ride').hidden=true;jump()};
 async function rides(p){
-  if(!p.park)return $('ride').hidden=true;
+  if(!p.park)return noRides();
   let r=null,at='';
   try{const get=op=>fetch(`https://api.themeparks.wiki/v1/entity/${p.park}/${op}`).then(x=>{if(!x.ok)throw 0;return x.json()});
     const [l,s]=await Promise.all([get('live'),get('schedule').catch(()=>({}))]),o=(s.schedule||[]).find(x=>x.date===kstNow().slice(0,10)&&x.type==='OPERATING');
     r={list:l.liveData.filter(x=>x.entityType==='ATTRACTION').map(x=>[x.name,x.status,x.queue?.STANDBY?.waitTime??null]),hours:o?[o.openingTime.slice(11,16),o.closingTime.slice(11,16)]:null};
   }catch{const t=D.live&&Date.parse(D.live.at),k=t&&kstNow(t-Date.now());if(t&&Date.now()-t<3*3600e3&&k.slice(0,10)===kstNow().slice(0,10)){r=D.live.rides?.[p.name];at=k.slice(11)}}
-  if(place!==p)return;if(!r)return $('ride').hidden=true;
+  if(place!==p)return;if(!r)return noRides();
   if(r.hours&&live.rideHours?.close!==r.hours[1]){live.rideHours={open:r.hours[0],close:r.hours[1],last:null};verdict()}
   const nm=x=>D.places.rideNames?.[x]||x,on=r.list.filter(x=>x[1]==='OPERATING'),timed=on.filter(x=>x[2]!=null).sort((a,b)=>b[2]-a[2]),off=r.list.filter(x=>x[1]!=='OPERATING'),t=kstNow().slice(11),shut=r.hours&&(t<r.hours[0]||t>=r.hours[1]);
   const src=' 자료: <a href="https://themeparks.wiki" target="_blank" rel="noopener">ThemeParks.wiki</a>';
@@ -434,6 +436,7 @@ async function show(p,{push=true,say=''}={}){
   const url='?p='+encodeURIComponent(p.name);
   if(push&&location.search!==url)try{history[push==='replace'?'replaceState':'pushState'](null,'',url)}catch{}
   document.title=`${p.name}, 지금 가도 돼?`;
+  if(place!==p){$('ride').hidden=true;$('jump').querySelector('.wrap').scrollLeft=0}
   place=p;day=null;ttype=0;note=say;live=saved(p)||{};store.set('last',p.name);$('q').value=p.name;$('sug').hidden=true;$('main').hidden=false;
   const all=()=>{verdict();draw();park();guide();tick()};
   all();extras();rides(p);
