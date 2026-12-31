@@ -169,11 +169,32 @@ export function advise({ clock, last, row, closed, hours }) {
   const peak = later.reduce((a, x) => !a || x[1] > a[1] ? x : a, null), rise = peak ? Math.round((peak[1] / last[2] - 1) * 100) : 0;
   if (level < 2) {
     if (h < 7 || h >= 23) return { tone: 'go', title: '지금은 한산해요', sub: '늦은 시간이라 문 연 곳이 적을 수 있습니다.', plan };
-    return { tone: 'go', title: '지금 가도 좋아요', sub: rise >= 25 ? `${peak[0]}시쯤에는 지금보다 ${rise}%쯤 더 붐빌 것 같으니 서두르세요.` : '', plan };
+    return { tone: 'go', title: level ? '지금 가도 괜찮아요' : '지금 가도 좋아요', sub: rise >= 25 ? `${peak[0]}시쯤에는 지금보다 ${rise}%쯤 더 붐빌 것 같으니 서두르세요.` : '', plan };
   }
   const calm = later.find(x => x[1] <= last[2] * .75), busy = level === 3 ? '지금은 붐벼요' : '지금은 조금 붐벼요';
   return calm ? { tone: 'wait', title: busy, lead: `${calm[0]}시 이후를 추천해요`, sub: `${calm[0]}시쯤이면 지금보다 ${Math.round((1 - calm[1] / last[2]) * 100)}%쯤 줄어들 것 같습니다.${calm[0] - h > 3 && rise >= 10 ? ' 그 전에 가야 한다면 더 붐비기 전인 지금이 낫습니다.' : ''}`, plan }
     : { tone: 'wait', title: busy, sub: later.length ? '오늘은 저녁까지 크게 줄지 않을 것 같습니다.' : '', plan };
+}
+
+/* ── 평소와 비교 ── */
+// 평소를 100%로 놓고 지금을 채우는 막대. 평소 표시는 막대의 2/3 자리이고, 평소의 1.5배가 넘으면 그만큼 눈금을 늘린다. 값은 막대 너비의 %
+export function meter(now, usual) {
+  if (!(now >= 0) || !(usual > 0)) return null;
+  const r = now / usual, max = Math.max(1.5, r), pct = v => Math.round(v / max * 1000) / 10;
+  return { ratio: r, diff: Math.round((r - 1) * 100), mark: pct(1), fill: pct(Math.min(r, 1)), over: pct(Math.max(0, r - 1)) };
+}
+// 평소와 5% 안쪽이면 비슷하다고 본다. 최근 자료의 절반이 ±10% 안에 있고, 30% 넘게 벌어지는 때는 100번에 다섯 번이 안 된다.
+export const against = (diff, base = '평소') => Math.abs(diff) <= 5 ? `${base}${/[일]$/.test(base) ? '과' : '와'} 비슷해요` : `${base}보다 ${Math.abs(diff)}%${Math.abs(diff) >= 30 ? '나' : ''} ${diff > 0 ? '많아요' : '적어요'}`;
+// 붐비는 정도(0~3)와 평소 대비를 합친 한마디. '평소보다 적은데 붐빔', '평소보다 많은데 여유' 가 헷갈리지 않게 한다.
+export function gist(level, diff) {
+  if (level >= 2) return diff >= 20 ? '오늘은 유난히 많이 몰렸어요. 다른 곳도 살펴보세요.' : diff > 5 ? '평소보다 사람이 더 몰렸어요.' : diff >= -5 ? '이 시간에는 보통 이만큼 붐비는 곳이에요.' : '평소보다는 줄었지만 그래도 붐비는 편이에요.';
+  return diff >= 20 ? '평소보다 몰렸지만 아직 붐비지는 않아요.' : diff > 5 ? '평소보다 조금 많지만 괜찮은 편이에요.' : diff >= -5 ? '이 시간에는 보통 이 정도예요.' : '평소보다 사람이 적어 여유로워요.';
+}
+// 관광공사의 하루 단위 예측을 읽는다. level: 30일 가운데 한산한 쪽 1/3 = 0, 가운데 = 1, 붐비는 쪽 = 2
+export function dayRead(days, date, holidays = {}) {
+  const t = days?.find(d => d[0] === date); if (!t) return null;
+  const same = days.filter(d => d[0] !== date && dow(d[0]) === dow(date) && !holidays[d[0]]).map(d => d[1]), below = days.filter(d => d[1] < t[1]).length / days.length;
+  return { score: t[1], avg: same.length ? same.reduce((a, b) => a + b, 0) / same.length : null, lo: Math.min(...same), hi: Math.max(...same), below, level: below < 1 / 3 ? 0 : below < 2 / 3 ? 1 : 2 };
 }
 
 // 지금 값이 없을 때: 그 요일의 평소 흐름만으로 말한다

@@ -9,6 +9,7 @@ const read = async f => JSON.parse(await readFile(new URL(`./public/data/${f}.js
 export const curated = (await read('places')).places;
 export const places = new Map([...Object.keys((await read('baseline')).areas).map(a => [a, { name: a, area: a, basic: true }]), ...curated.map(p => [p.name, p])]);
 
+export const unmatched = {}; // 관광공사 예측에서 같은 이름을 찾지 못한 서울 장소 → 같은 구에 있는 이름들
 const cache = new Map();
 export async function cached(key, ttlMs, load) {
   const hit = cache.get(key);
@@ -39,11 +40,13 @@ export async function live(p, prev = {}) {
       const { info, avail } = await cached('gg', 5 * 60e3, () => fetchGgParking(gg));
       out.lots.push(...nearbyLots(info, avail, p.at));
     }),
-    p.sigungu && tour && run('tour', async () => {
-      if (recentEnough(prev.forecastAt)) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; return; }
-      const items = await cached(`tour:${p.sigungu}`, 12 * 3600e3, () => fetchForecast(p.sigungu, tour));
-      out.forecast = pickForecast(items, p.tour || p.name);
-      out.forecastAt = new Date().toISOString();
+    (p.sigungu || p.gu) && tour && run('tour', async () => {
+      const code = p.sigungu || p.gu, want = p.tour || p.name;
+      if (recentEnough(prev.forecastAt) && (prev.forecastFor ?? want) === want) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; out.forecastFor = want; return; }
+      const items = await cached(`tour:${code}`, 12 * 3600e3, () => fetchForecast(code, tour));
+      out.forecast = pickForecast(items, want, !!p.gu);
+      out.forecastAt = new Date().toISOString(); out.forecastFor = want;
+      if (!out.forecast && p.gu) unmatched[want] = [...new Set(items.map(i => i.tAtsNm))];
     }),
     tour && !p.basic && run('guide', async () => {
       out.infoFor = p.info || p.tour || p.name;

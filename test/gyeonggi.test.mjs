@@ -14,6 +14,9 @@ test('예측: 이름이 똑같은 곳 우선, 없으면 null', () => {
   const i = (tAtsNm, cnctrRate) => ({ tAtsNm, cnctrRate, baseYmd: '20261226' });
   assert.deepEqual(pickForecast([i('에버랜드 캐리비안베이', '10'), i('에버랜드', '61.24')], '에버랜드'), { name: '에버랜드', days: [['2026-12-26', 61.2]] });
   assert.equal(pickForecast([i('에버랜드', '1')], '스타필드 하남'), null);
+  // 서울은 이름이 겹치는 곳이 많아 똑같은 이름만 받는다
+  assert.equal(pickForecast([i('코엑스 아쿠아리움', '1')], '코엑스', true), null);
+  assert.equal(pickForecast([i('종묘 [유네스코 세계유산]', '1')], '종묘', true).name, '종묘 [유네스코 세계유산]');
 });
 test('장소 파일: 서울은 구역, 경기는 좌표와 시군구가 있고 링크는 https', () => {
   const read = f => JSON.parse(readFileSync(new URL(`../public/data/${f}.json`, import.meta.url)));
@@ -21,6 +24,7 @@ test('장소 파일: 서울은 구역, 경기는 좌표와 시군구가 있고 �
   assert.equal(new Set(places.map(p => p.name)).size, places.length);
   for (const p of places) {
     assert.ok(p.area ? areas[p.area] : p.sigungu, p.name);
+    if (p.gu) assert.ok(/^11\d{3}$/.test(p.gu) && !p.sigungu, p.name);
     if (p.sigungu) assert.ok(/^41\d{3}$/.test(p.sigungu) && p.at[0] > 36.8 && p.at[0] < 38.3 && p.at[1] > 126.3 && p.at[1] < 127.9, p.name);
     for (const u of [...(p.parking || []), ...(p.tickets?.offers || [])]) assert.match(u.url, /^https:/, p.name);
     for (const o of p.tickets?.offers || []) assert.ok(!o.need || conditions[o.need]);

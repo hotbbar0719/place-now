@@ -59,7 +59,7 @@ export function explorer(C) {
       <div class="seg slim" role="group" aria-label="순서">${seg('calm', '한산한 순')}${seg('near', '가까운 순')}${seg('name', '이름순')}</div>
       ${meErr ? `<p role="status">${esc(meErr)}</p>` : ''}${best ? `<p class="best">가장 가까운 한산한 곳: <b>${esc(best.name)}</b>, 직선거리 ${dist(best.d)}</p>` : ''}
       <p role="status">${moved ? `${moved}에는 없어 전체에서 찾았습니다. ` : ''}${words ? `‘${esc(words)}’ ` : kind === 'main' ? '주요 장소 ' : kind ? `${kind} ` : ''}${n(l.length)}곳${l.length ? '' : '. 다른 말로 찾거나 지역과 종류를 바꿔 보세요.'}${kind === 'main' && !words && D.more ? `입니다. 이름을 넣거나 종류를 고르면 카페와 매장까지 ${n(count(where))}곳에서 찾습니다.` : ''}</p>
-      <ul class="places">${some.map(row).join('')}</ul>${l.length > limit ? `<div class="act"><button type="button" id="morerows">${n(Math.min(PAGE, l.length - limit))}곳 더 보기</button></div>` : ''}${some.some(x => x.more) ? '<p>카페와 매장은 건물 안이 아니라 그 주변이 붐비는 정도입니다. 표시가 없는 곳은 실시간 혼잡도가 공개되지 않는 지역입니다.</p>' : ''}${some.some(x => x.s.key === 'f') ? '<p>‘예측’은 실시간이 아니라 관광공사의 오늘 하루 예측입니다.</p>' : ''}`;
+      <ul class="places">${some.map(row).join('')}</ul>${l.length > limit ? `<div class="act"><button type="button" id="morerows">${n(Math.min(PAGE, l.length - limit))}곳 더 보기</button></div>` : ''}${some.some(x => x.more) ? '<p>카페와 매장은 건물 안이 아니라 그 주변이 붐비는 정도입니다. 표시가 없는 곳은 실시간 혼잡도가 공개되지 않는 지역입니다.</p>' : ''}${some.some(x => x.s.key[0] === 'f') ? '<p>‘예측’은 실시간이 아니라 관광공사의 오늘 하루 예측입니다.</p>' : ''}`;
   }
   const kindRow = () => { const has = new Set(all.filter(x => wide() || x.region === where).map(x => x.kind)), b = (k, t) => `<button type="button" data-kind="${k}" aria-pressed="${kind === k}">${t}</button>`;
     return `<div class="seg slim scroll" role="group" aria-label="종류">${b('main', '주요 장소')}${b('', '모두')}${KINDS.filter(k => has.has(k)).map(k => b(k, k)).join('')}</div>`; };
@@ -103,7 +103,7 @@ export function explorer(C) {
     fill();
   }
   const mapView = () => `${filters(`<button type="button" data-sort="near" aria-pressed="${!!me && sort === 'near'}">내 위치</button>`)}${kindRow()}${words ? `<div class="seg slim"><button type="button" id="wordoff">‘${esc(words)}’만 보는 중, 풀기</button></div>` : ''}${meErr ? `<p role="status">${esc(meErr)}</p>` : ''}
-    <div class="key legend">${LEVELS.map((t, i) => badge({ key: 'l' + i, text: t })).join('')}${badge({ key: 'x', text: '실시간 없음' })}</div><p id="mapnote" role="status"></p><div id="map" role="region" aria-label="혼잡도 지도"></div>`;
+    <div class="key legend">${LEVELS.map((t, i) => badge({ key: 'l' + i, text: t })).join('')}${badge({ key: 'f1', text: '네모는 하루 예측' })}${badge({ key: 'x', text: '실시간 없음' })}</div><p id="mapnote" role="status"></p><div id="map" role="region" aria-label="혼잡도 지도"></div>`;
 
   /* ── 약속 장소 비교 ── */
   function toggle(name) {

@@ -5,7 +5,7 @@ import { buildRecent, kstDate } from '../feed.mjs';
 import { fetchRides } from '../rides.mjs';
 import { record } from '../waits.mjs';
 if (existsSync('.env')) process.loadEnvFile('.env');
-const { live, places, cached } = await import('../live.mjs');
+const { live, places, cached, unmatched } = await import('../live.mjs');
 const { allLots, fetchGgParking } = await import('../gyeonggi-live.mjs');
 const { eventsOn } = await import('../public/logic.js');
 
@@ -28,6 +28,8 @@ if (process.env.SEOUL_API_KEY || process.env.GG_PARKING_KEY || process.env.DATA_
 }
 const count = f => { const l = Object.values(snap.places).map(x => x[f]); return `${l.filter(x => x === 'ok').length}곳 성공, ${l.filter(x => x === 'error').length}곳 실패`; };
 if (Object.keys(snap.places).length) console.log(`주차 ${count('parking')} / 예측 ${count('tour')} / 관광안내 ${count('guide')}`);
+// 이름이 달라 못 찾은 곳은 실행 화면에 남긴다. places.json 의 tour 에 관광공사 이름을 적으면 연결된다.
+if (Object.keys(unmatched).length) console.log(`::notice title=예측에 없는 이름::${Object.entries(unmatched).map(([n, l]) => `${n} ← ${l.join(', ')}`).join(' / ')}`);
 // 행사·도로는 구역마다 한 번만 담는다. 행사는 끝난 것과 먼 것을 빼고 8개까지
 for (const [name, l] of Object.entries(snap.places)) { const c = l.city, area = places.get(name).area; delete l.city; if (c) snap.city[area] ??= { ...c, events: eventsOn(c.events, kstDate()).slice(0, 8).map(({ on, days, from, to, ...e }) => e) }; }
 // 카페처럼 따로 조회하지 않는 장소도 가까운 빈자리를 찾을 수 있게, 받은 주차장을 위치와 함께 한곳에 모은다

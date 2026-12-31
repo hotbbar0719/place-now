@@ -74,10 +74,11 @@ export async function fetchGgParking(key, base = process.env.GG_API_BASE || 'htt
   return { info, avail };
 }
 
-export function pickForecast(items, tourName) {
+// strict: 이름이 똑같은 곳만. 서울은 '코엑스'에 '코엑스 아쿠아리움'처럼 이름이 겹치는 곳이 많다.
+export function pickForecast(items, tourName, strict) {
   const want = norm(tourName);
   const names = [...new Set(items.map(i => i.tAtsNm).filter(Boolean))];
-  const name = names.find(n => norm(n) === want) || names.filter(n => norm(n).includes(want)).sort((a, b) => a.length - b.length)[0];
+  const name = names.find(n => norm(n) === want) || names.find(n => norm(n.replace(/[[(].*?[\])]/g, '')) === want) || !strict && names.filter(n => norm(n).includes(want)).sort((a, b) => a.length - b.length)[0];
   if (!name) return null;
   const days = items.filter(i => i.tAtsNm === name && /^\d{8}$/.test(i.baseYmd) && num(i.cnctrRate) !== null)
     .map(i => [i.baseYmd.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), Math.round(num(i.cnctrRate) * 10) / 10])

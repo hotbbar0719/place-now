@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { search, closedOn, hoursOn, adultFee, forecast, advise, gate, usually } from '../public/logic.js';
+import { search, closedOn, hoursOn, adultFee, forecast, advise, gate, usually, meter, against, gist, dayRead } from '../public/logic.js';
 const read = f => JSON.parse(readFileSync(new URL(`../public/data/${f}.json`, import.meta.url)));
 const hol = read('holidays'), P = read('places'), areas = Object.keys(read('baseline').areas);
 const own = new Set(P.places.map(p => p.name));
@@ -93,4 +93,18 @@ test('한 줄 결론', () => {
   const H = { open: '10:00', close: '21:00', last: '20:00' };
   assert.equal(g('09:30', H), '아직 문 열기 전이에요'); assert.equal(g('19:20', H), '곧 입장이 끝나요'); assert.equal(g('20:30', H), '오늘 입장은 끝났어요'); assert.equal(g('21:00', H), '오늘은 문을 닫았어요'); assert.equal(g('12:00', H), undefined);
   assert.equal(usually(row, 12), '보통 붐비는 시간이에요'); assert.equal(usually(row, 21), '보통 한산한 시간이에요');
+});
+test('평소와 비교: 평소를 100%로 채우고 넘친 만큼 따로 그린다', () => {
+  assert.deepEqual(meter(20, 100), { ratio: .2, diff: -80, mark: 66.7, fill: 13.3, over: 0 });
+  const m = meter(130, 100); assert.equal(m.diff, 30); assert.equal(m.fill, m.mark); assert.equal(m.over, 20);
+  const far = meter(250, 100); assert.equal(far.mark, 40); assert.equal(far.fill + far.over, 100); // 1.5배를 넘으면 눈금이 늘어난다
+  assert.equal(meter(10, 0), null); assert.equal(meter(undefined, 5), null);
+  assert.equal(against(3), '평소와 비슷해요'); assert.equal(against(-28), '평소보다 28% 적어요'); assert.equal(against(35), '평소보다 35%나 많아요'); assert.equal(against(0, '평소 목요일'), '평소 목요일과 비슷해요');
+  assert.match(gist(3, 40), /다른 곳/); assert.match(gist(2, -12), /그래도 붐비는/); assert.match(gist(0, 30), /아직 붐비지는/);
+});
+test('하루 예측 읽기: 30일 안의 같은 요일과 비교하고 순위로 세 단계', () => {
+  const days = Array.from({ length: 28 }, (_, i) => [new Date(Date.UTC(2027, 1, 1 + i)).toISOString().slice(0, 10), i]); // 2/1 월요일부터 0~27
+  const r = dayRead(days, '2027-02-27'); assert.equal(r.level, 2); assert.equal(r.avg, (5 + 12 + 19) / 3); assert.equal(r.lo, 5); assert.equal(r.hi, 19);
+  assert.equal(dayRead(days, '2027-02-02').level, 0); assert.equal(dayRead(days, '2027-02-15').level, 1);
+  assert.equal(dayRead(days, '2027-02-27', { '2027-02-06': '휴일' }).lo, 12); assert.equal(dayRead(days, '2027-05-01'), null);
 });
