@@ -210,3 +210,13 @@ export function find(list, q, brands = []) {
   const score = p => { const n = norm(p.name); return n === norm(q) ? -9 : (words.some(w => n.startsWith(w)) ? 0 : 2) + words.filter(w => !n.includes(w)).length + (p.area && !p.far ? 0 : .5); };
   return hits.map(p => [score(p), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
+
+// 오늘 살 수 있는 표를 싼 순서로. 기한이 지난 할인은 빼고, 정가 기한(listUntil)이 지나면 정가를 모르는 것으로 둔다.
+export function deals(t, date, type, have = {}) {
+  const list = t.listUntil && t.listUntil < date ? null : t.list[type];
+  const ok = t.offers.filter(o => o.price[type] && (!o.from || o.from <= date) && (!o.until || o.until >= date));
+  if (!list && !ok.length) return null;
+  const full = { name: '정가', price: t.list, note: t.note || '매표소 기준.', url: t.buy, official: true };
+  const mine = [...ok.filter(o => !o.need || have[o.need]), ...(list && t.offers.length ? [full] : [])].sort((a, b) => a.price[type] - b.price[type]);
+  return { type, list, ok, mine, best: mine[0] || (list ? full : null) };
+}

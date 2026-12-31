@@ -73,7 +73,7 @@ footer{background:var(--field);font-size:14px;color:var(--sub);padding-block:32p
 .tabs{display:grid;grid-template-columns:1fr 1fr 1.5fr;border-bottom:1px solid var(--line)}.tabs button{background:none;color:var(--sub);border:0;border-radius:0;padding:0 6px;border-block:3px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--mark)}
 #sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 24px}#sheet-body p{margin:10px 0}#sheet-body p.best{background:var(--tint);color:var(--ink);border-radius:var(--r);padding:14px 16px}
 #sheet-body.mapped{display:flex;flex-direction:column;padding-bottom:0}#map{flex:1;min-height:300px;margin:8px -16px 0;background:var(--field)}.legend{gap:4px 14px}
-.slim{margin:10px 0}.slim button{font-size:15px;padding:0 14px}#sheet .scroll{flex-wrap:nowrap;margin-inline:-16px;padding-inline:16px}
+.slim{margin:10px 0}.slim button{font-size:15px;padding:0 14px}#sheet .scroll{flex-wrap:wrap}
 .places{list-style:none;margin:0;padding:0}.places li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.places .pick{border:0;flex:1}.plus{font-size:15px;padding:0 12px;flex:none}.plus[aria-pressed=true]{background:var(--mark);color:var(--bg)}.places .empty{padding:20px 0;color:var(--sub)}
 .add{margin-top:8px}.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act button{background:var(--mark);border-color:var(--mark);color:var(--bg)}
 .pin{display:grid;place-items:center}.pin i{display:block;width:100%;height:100%}.pin .lv{display:block}.pin i{border:2px solid #fff!important;box-shadow:0 1px 4px #0008}.leaflet-container{font:15px/1.5 "Noto Sans KR",sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}#map .leaflet-control-attribution{background:var(--bg);color:var(--sub)}#map .leaflet-control-attribution a{color:inherit;text-decoration:underline}.leaflet-popup .act button{font-size:14px;padding:0 12px}
@@ -81,7 +81,7 @@ footer{background:var(--field);font-size:14px;color:var(--sub);padding-block:32p
 .lines{white-space:pre-line}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:1040px){#top .wrap{grid-template-columns:auto minmax(0,1fr)}.find{grid-column:1/-1}}
 @media(max-width:820px){#hero .wrap{grid-template:"say" "cards" "basis" "crowd"/minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}#crowd{padding:14px}.few .pick:nth-child(n+4){display:none}}
-@media(max-width:560px){#top .wrap{grid-template-columns:minmax(0,1fr);padding-block:10px 12px}.find{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.find button{padding:0}.find small{white-space:nowrap;letter-spacing:-.03em}.duo{padding-block:28px}.big{font-size:36px}#cards{grid-template-columns:1fr 1fr}#cards b{font-size:23px}#cards a:last-child:nth-child(odd){grid-column:1/-1}#sheet{height:100dvh;border-radius:0}#jump .wrap{gap:20px}}
+@media(max-width:560px){#top .wrap{grid-template-columns:minmax(0,1fr);padding-block:10px 12px}.find{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.find button{padding:0}.find small{white-space:nowrap;letter-spacing:-.03em}.duo{padding-block:28px}.big{font-size:36px}#cards{grid-template-columns:1fr 1fr}#cards b{font-size:23px}#cards a:last-child:nth-child(odd){grid-column:1/-1}#sheet{height:100dvh;border-radius:0}#sheet .scroll{flex-wrap:nowrap;margin-inline:-16px;padding-inline:16px}#jump .wrap{gap:20px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 [hidden]{display:none!important}
 </style></head><body>
@@ -144,7 +144,7 @@ footer{background:var(--field);font-size:14px;color:var(--sub);padding-block:32p
 </dialog>
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 <script type="module">
-import { LEVELS, dow, norm, search, closedOn, hoursOn, adultFee, forecast, advise, gate, usually, eventsOn, unpack, find, isGroup } from './logic.js?v=__V__';
+import { LEVELS, dow, norm, search, closedOn, hoursOn, adultFee, forecast, advise, gate, usually, eventsOn, unpack, find, isGroup, deals } from './logic.js?v=__V__';
 import { explorer } from './explore.js?v=__V__';
 {
 const $=i=>document.getElementById(i);
@@ -329,7 +329,7 @@ function quick(w,ev){
   else if(fee)add('go-park','주차',fee.won?`${n(fee.won)}원`:'무료',`${stay}시간 요금`);
   else if(live.info?.parking)add('go-park','주차',/불가|없음/.test(live.info.parking.split('\n')[0])?'안 됨':/^무료/.test(live.info.parking)?'무료':'가능','빈자리는 모름');
   if(place.noTicket)add('go-tick','입장권','없음','그냥 들어가요');
-  else if(o?.best)add('go-tick','입장권',n(o.best.price[o.type])+'원',o.best.official?'정가':o.best.name);
+  else if(o?.best)add('go-tick','입장권',n(o.best.price[o.type])+'원',o.best.name);
   else if(reg!=null)add('go-tick','입장권',reg?n(reg)+'원':'무료',reg?'어른 요금':'관광공사 안내');
   if(w.closed?.sure)add('go-tick','오늘','휴무',w.closed.why);
   else if(w.hours)add('go-tick','오늘 운영',w.hours.always?'상시':w.clock.slice(11)<w.hours.open?`${w.hours.open}부터`:`${w.hours.close}까지`,w.hours.always?'언제든 열려 있어요':w.hours.last?`입장 마감 ${w.hours.last}`:w.clock.slice(11)<w.hours.open?`${w.hours.close}까지`:`${w.hours.open}부터 열려 있어요`);
@@ -425,12 +425,8 @@ function guide(){
   const i=live.info,rows=i?[['운영시간',i.hours],['쉬는 날',i.closed],['입장료',i.fee]].filter(r=>r[1]):[];
   $('guide').innerHTML=rows.length?`<details ${offers()||place.noTicket?'':'open'}><summary><b>${rows.map(r=>r[0]).join(', ')} 자세히</b></summary>${rows.map(r=>`<div class="row"><b>${r[0]}</b><small class="lines">${esc(r[1])}</small></div>`).join('')}<p>한국관광공사 관광정보에 등록된 내용입니다.</p></details>`:'';
 }
-// 고른 조건으로 살 수 있는 표를 싼 순서로. 기한이 지난 할인은 뺀다.
 function offers(){
-  const t=place.tickets,d=kstNow().slice(0,10);if(!t||place.noTicket||t.until&&t.until<d)return null;
-  const type=t.types[ttype]||t.types[0],ok=t.offers.filter(o=>o.price[type]&&(!o.until||o.until>=d));
-  const mine=[...ok.filter(o=>!o.need||have[o.need]),...(t.offers.length?[{name:'정가',price:t.list,note:t.note||'매표소 기준.',url:t.buy,official:true}]:[])].sort((a,b)=>a.price[type]-b.price[type]);
-  return{type,ok,mine,best:mine[0]||{name:'정가',price:t.list,official:true}};
+  const t=place.tickets;return t&&!place.noTicket?deals(t,kstNow().slice(0,10),t.types[ttype]||t.types[0],have):null;
 }
 // 카페·매장은 영업시간이 공개되지 않아 지도 앱으로 잇는다
 const TT={카페:'영업시간',쇼핑몰:'영업시간',도서관:'이용시간','번화가·시장':'영업시간',영화관:'상영시간·예매','공원·자연':'이용 안내'};
@@ -445,14 +441,16 @@ function tick(){
    find=`<a class="go" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${q}">네이버에서 ‘${esc(place.name)} 입장권’ 찾기</a>`;
   if(place.noTicket){$('tick').innerHTML='<p>입장권 없이 들어가는 곳입니다. 안에 있는 유료 시설은 따로 예매하세요.</p>';return}
   if(!t){$('tick').innerHTML=`<p>${live.info?.fee?'예매처별 가격은 아직 정리하지 않았습니다.':'이 장소는 아직 가격을 정리하지 않았습니다.'}</p>${find}`;return}
-  if(t.until&&t.until<kstNow().slice(0,10)){$('tick').innerHTML=`<p>정리해 둔 가격의 기간이 지나 숨겼습니다.</p>${t.buy?`<a class="go" target="_blank" rel="noopener" href="${link(t.buy)}">예매 화면에서 확인하기</a><br>`:''}${find}`;return}
-  const today=kstNow().slice(0,10),{type,ok,mine}=offers(),list=t.list[type];
+  const deal=offers();
+  if(!deal){$('tick').innerHTML=`<p>정리해 둔 가격의 기간이 지나 숨겼습니다.</p>${t.buy?`<a class="go" target="_blank" rel="noopener" href="${link(t.buy)}">예매 화면에서 확인하기</a><br>`:''}${find}`;return}
+  const today=kstNow().slice(0,10),{type,ok,mine,list}=deal;
   const needs=[...new Set(ok.map(o=>o.need).filter(Boolean))];
   let o='';
   if(t.types.length>1)o+=`<div class="seg" role="group" aria-label="이용권 종류">${t.types.map((x,i)=>`<button type="button" data-t="${i}" aria-pressed="${x===type}">${x==='1DAY'?'종일권':x==='After4'?'오후 4시 이후':esc(x)}</button>`).join('')}</div>`;
   if(needs.length)o+=`<p>해당하는 것을 고르면 살 수 있는 가격 중 가장 싼 순서로 보여 줍니다.</p><div class="seg">${needs.map(k=>`<label><input type="checkbox" id="c-${k}" data-c="${k}" ${have[k]?'checked':''}>${esc(D.places.conditions[k])}</label>`).join('')}</div>`;
-  o+=mine.length?mine.map((m,i)=>`<div class="row ${i||mine.length<2?'':'top'}">${i||mine.length<2?'':'<span class="tag">가장 싼 곳</span>'}<b>${esc(m.name)}</b><span class="price">${n(m.price[type])}원</span><small>${m.price[type]<list?`정가보다 ${Math.round((1-m.price[type]/list)*100)}% 쌉니다. `:''}${esc(m.note)}${m.until?` ${+m.until.slice(5,7)}/${+m.until.slice(8)}까지.`:''} <a href="${link(m.url)}" target="_blank" rel="noopener">${m.official?'공식 예매 안내':'가격 확인하기'}</a></small></div>`).join('')
-   :`<div class="row"><b>입장권</b><span class="price">${n(list)}원</span><small>${esc(t.note||'')} ${t.buy?`<a href="${link(t.buy)}" target="_blank" rel="noopener">${t.buyLabel||'공식 요금 안내'}</a>`:''}</small></div>`;
+  o+=mine.length?mine.map((m,i)=>`<div class="row ${i||mine.length<2?'':'top'}">${i||mine.length<2?'':'<span class="tag">가장 싼 곳</span>'}<b>${esc(m.name)}</b><span class="price">${n(m.price[type])}원</span><small>${list&&m.price[type]<list?`정가보다 ${Math.round((1-m.price[type]/list)*100)}% 쌉니다. `:''}${esc(m.note)}${m.until?` ${+m.until.slice(5,7)}/${+m.until.slice(8)}까지.`:''} <a href="${link(m.url)}" target="_blank" rel="noopener">${m.official?'공식 예매 안내':'가격 확인하기'}</a></small></div>`).join('')
+   :!list?'<p>위에서 해당하는 것을 고르면 가격이 나옵니다.</p>':`<div class="row"><b>입장권</b><span class="price">${n(list)}원</span><small>${esc(t.note||'')} ${t.buy?`<a href="${link(t.buy)}" target="_blank" rel="noopener">${t.buyLabel||'공식 요금 안내'}</a>`:''}</small></div>`;
+  if(!list)o+=`<p>이번 달 정가는 아직 확인하지 못했습니다. <a href="${link(t.buy)}" target="_blank" rel="noopener">예매 화면에서 확인하기</a></p>`;
   const old=(Date.parse(today)-Date.parse(t.checked))/864e5>30;
   $('tick').innerHTML=o+`<p style="margin-top:14px">${esc(t.who)} 기준. ${esc(t.checked)}에 웹 검색으로 확인한 가격입니다.${old?' 한 달이 지났으니 결제 전에 꼭 다시 확인하세요.':''}</p>${find}`;
   $('tick').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ttype=+b.dataset.t;tick();verdict()});
@@ -476,7 +474,7 @@ async function show(p,{push=true,say=''}={}){
   if(push&&location.search!==url)try{history[push==='replace'?'replaceState':'pushState'](null,'',url)}catch{}
   document.title=`${p.name}, 지금 가도 돼?`;
   if(place!==p){$('ride').hidden=true;$('jump').querySelector('.wrap').scrollLeft=0}
-  place=p;day=null;ttype=0;note=say;live=saved(p)||{};store.set('last',p.name);$('q').value=p.name;$('sug').hidden=true;$('main').hidden=false;
+  place=p;day=null;ttype=isOff(kstNow().slice(0,10))?Math.max(0,(p.tickets?.types||[]).indexOf('주말·공휴일')):0;note=say;live=saved(p)||{};store.set('last',p.name);$('q').value=p.name;$('sug').hidden=true;$('main').hidden=false;
   const all=()=>{verdict();draw();park();guide();tick()};
   all();extras();rides(p);
   if(hosted)return;
