@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # 아래 '꺼지지 않게' 단계
 concurrency:
   group: cafes
 jobs:
@@ -19,6 +20,16 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      # 공개 저장소는 60일 동안 아무 활동이 없으면 GitHub이 예약 실행을 끈다. 앱 갱신까지 함께 멈추므로
+      # 매주 두 작업을 켜 두고, 40일 넘게 조용했으면 빈 커밋을 하나 남긴다.
+      - name: 예약 실행이 꺼지지 않게
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for w in pages.yml cafes.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$w/enable" || echo "::warning::$w 를 켜지 못했습니다"; done
+          days=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 )); echo "마지막 저장 ${days}일 전"
+          if [ $days -ge 40 ]; then git commit -q --allow-empty -m '예약 실행 유지'; git pull -q --rebase; git push -q origin HEAD:main || echo '::warning::빈 커밋을 올리지 못했습니다'; fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -28,6 +39,5 @@ jobs:
       - name: 바뀌었으면 저장
         run: |
           git diff --quiet public/data/more.json && { echo '바뀐 것이 없습니다'; exit 0; }
-          git config user.name github-actions; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -qm '카페·매장 목록 자동 갱신' public/data/more.json
           git pull -q --rebase && git push -q origin HEAD:main; git show --stat --oneline HEAD | tail -2
