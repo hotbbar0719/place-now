@@ -1,7 +1,8 @@
 # 카페·쇼핑·영화관 같은 '더 많은 장소' 목록(public/data/more.json)을 만든다. 석 달에 한 번쯤 다시 돌리면 된다.
-# 자료: Overture Maps Foundation 장소·행정경계(열쇠 없이 받는 공개 자료). 필요한 것: pip install pyarrow shapely
+# 자료: 카페는 소상공인시장진흥공단 상가(상권)정보가 기본이고, 나머지는 Overture Maps Foundation 장소·행정경계.
+#       둘 다 열쇠 없이 받는 공개 자료다. 필요한 것: pip install pyarrow shapely
 # 사용: python3 scripts/build-more.py [받은 파일을 둘 폴더]
-import collections, concurrent.futures as cf, io, json, math, os, re, sys, urllib.request
+import collections, concurrent.futures as cf, csv, io, json, math, os, re, sys, time, urllib.request, zipfile
 import pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq, shapely
 HOST = 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/'
 W, S, E, N = 126.35, 36.88, 127.90, 38.32  # 서울·경기를 덮는 네모
@@ -89,12 +90,70 @@ def agrees(g):  # 주소에 적힌 구·시와 지도 위치가 다르면 위치
     here = f"{g['gu']} {g.get('dong', '')}"
     return not m or m.group(1) in here or (m.group(2) or '-') in here
 def road(ad):  # '강남대로 390', 없으면 '역삼동 812-3'
+    ad = re.sub(r'(?<=로)\s+(?=\d+번?[가나다라]?길)', '', ad)  # '한강대로 23길 55' → '한강대로23길 55'
     m = re.search(r'(?<![가-힣])((?!대로)[가-힣0-9·]+(?:로|길))\s*(\d+(?:-\d+)?)(?![\d가-힣])', ad) or re.search(r'([가-힣]+[0-9가]*(?:동|리))\s*(?:산)?(\d+(?:-\d+)?)', ad)
     if m: return f'{m[1]} {m[2]}'
     m = re.search(r'(\d+(?:-\d+)?)\s+([가-힣]+[0-9]*(?:동|리))$', ad)
     return f'{m[2]} {m[1]}' if m else ''
 
 def km(a, b): return math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 88.3)
+
+# ── 카페: 정부 상가 정보 ──
+GOV = 'https://www.data.go.kr'
+def gov_zip():
+    out = f'{TMP}/sbiz.zip'
+    def get(u):
+        for t in range(6):  # 가끔 연결이 끊긴다
+            try: return urllib.request.urlopen(urllib.request.Request(u, headers={'Referer': f'{GOV}/data/15083033/fileData.do'}), timeout=60).read()
+            except OSError:
+                if t == 5: raise
+                time.sleep(8)
+    if not os.path.exists(out):
+        pk = re.search(r"fn_fileDataDown\('15083033', '([^']+)'", get(f'{GOV}/data/15083033/fileData.do').decode())[1]
+        d = json.loads(get(f'{GOV}/tcs/dss/selectFileDataDownload.do?publicDataPk=15083033&publicDataDetailPk={pk}&fileDetailSn=1'))
+        fid = d.get('atchFileId') or d['fileDataRegistVO']['atchFileId']; os.makedirs(TMP, exist_ok=True)
+        z = get(f'{GOV}/cmm/cmm/fileDownload.do?atchFileId={fid}&fileDetailSn=1&insertDataPrcus=N'); open(out, 'wb').write(z)
+    return zipfile.ZipFile(out)
+
+def branch(shop, sub):
+    # 상호와 지점 칸에 이름이 섞여 들어 있다: '메가커피지하도점'+'강남역' → 강남역지하도점, '컴포즈커피광진'+'구청점' → 광진구청점
+    shop = re.sub(r'\s+', '', re.sub(r'^(\(주\)|㈜|주식회사)', '', shop.strip())); sub = re.sub(r'\s+', '', sub); sub = '' if sub == '코리아' else sub
+    for k, name, rx in BR:
+        m = k == 0 and (rx.match(shop) or rx.search(shop))
+        if not m: continue
+        head, rest = shop[:m.start()], re.sub(r'^(플레이스|커피숍|커피|카페|coffee|코리아)', '', shop[m.end():], flags=re.I)
+        b = sub + rest if rest.endswith('점') and sub and not sub.endswith('점') else rest + sub
+        b = re.sub(r'(지하)?\d+층$|[BF]\d+$|\d+F$', '', re.sub(r'[\[\]()/,.]', '', b))
+        if head: b = b if b.endswith('점') else head if re.search('[점역]$', head) and not b else None  # '뚝섬역점빽다방', '○○에프앤비메가커피을지로점'
+        if b is None or re.search('조합|에프앤비|사무|사내|법인|본사$|주식회사|트래블|스토어$', b) or m[0] == '투썸' and b and not b.endswith('점'): return None
+        b = '' if len(b) < 2 or len(b) > 18 or b in ('주', '코리아') else b
+        return name, b if not b or re.search(r'(점|DT|DTR|R|DI|D/I)$', b, re.I) else b + '점'
+
+def gov_cafes():
+    z = gov_zip(); out = []; month = ''
+    for i in z.infolist():
+        n = i.filename if i.flag_bits & 0x800 else i.filename.encode('cp437').decode('cp949', 'replace'); m = re.search(r'_(서울|경기)_(\d{6})', n)
+        if not m: continue
+        month = f'{m[2][:4]}-{m[2][4:]}'
+        for x in csv.DictReader(io.TextIOWrapper(z.open(i), encoding='utf-8-sig', newline='')):
+            h = branch(x['상호명'], x['지점명']); cafe = x['상권업종소분류명'] == '카페'
+            if h and x['위도'] and (cafe or re.search('(점|DT)$', h[1])): out.append(dict(k=0, n=h[0], b=h[1], at=(float(x['위도']), float(x['경도'])), c=1, ad=x['도로명주소'], src={'gov'}, cafe=cafe))
+    assert month and len(out) > 5000, len(out); return out, month
+
+def mix(gov, over):
+    # 두 자료에 다 있으면 하나로, 정부 자료에만 있으면 넣는다. Overture 에만 있는 카페는
+    # 브랜드 공식 매장 찾기(AllThePlaces)에서 온 것이거나 정부 자료가 절반도 담지 못한 브랜드일 때만 남긴다
+    out, stat = [], collections.defaultdict(collections.Counter)
+    for name in dict.fromkeys(g['n'] for g in gov + over):
+        G, O = [g for g in gov if g['n'] == name], [g for g in over if g['n'] == name]
+        pairs = sorted((0 if road(g['ad']) and road(g['ad']) == road(o['ad']) and d < 3 else d, i, j) for i, g in enumerate(G) for j, o in enumerate(O) if (d := km(g['at'], o['at'])) < 3 and (d < .3 or road(g['ad']) and road(g['ad']) == road(o['ad'])))
+        hit, used = {}, set()
+        for _, i, j in pairs:
+            if i not in hit and j not in used: hit[i] = j; used.add(j)
+        for i, g in enumerate(G): g['b'] = g['b'] or (O[hit[i]]['b'] if i in hit else ''); out.append(g)
+        thin = len(G) < len(O) / 2; left = [o for j, o in enumerate(O) if j not in used]; kept = [o for o in left if thin or 'AllThePlaces' in o['src']]; out += kept
+        stat[name].update(앱=len(O), 정부=len(G), 겹침=len(used), 새로=len(G) - len(hit), 남김=len(kept), 뺌=len(left) - len(kept))
+    return out, stat
 
 def main():
     rel = sorted(re.findall(r'<Prefix>(release/\d[^<]*)', urllib.request.urlopen(f'{HOST}?list-type=2&prefix=release/&delimiter=/').read().decode()))[-1]
@@ -104,20 +163,25 @@ def main():
     for p in places:
         c = p['confidence'] or 0; hit = c >= .5 and p['operating_status'] not in ('permanently_closed', 'temporarily_closed') and pick(p)
         if hit and (hit[0] == 0 or c >= .7): b = p['bbox']; got.append(dict(k=hit[0], n=hit[1], b=hit[2], at=((b['ymin'] + b['ymax']) / 2, (b['xmin'] + b['xmax']) / 2), c=c, ad=((p['addresses'] or [{}])[0] or {}).get('freeform') or '', src={s['dataset'] for s in p['sources']}))
+    cafes, month = gov_cafes(); got += cafes
     pts = shapely.points([g['at'][1] for g in got], [g['at'][0] for g in got])
     for level, key in (('county', 'gu'), ('locality', 'dong')):
         ds = [d for d in div if d['subtype'] == level]; tree = shapely.STRtree([shapely.from_wkb(d['geometry']) for d in ds])
         q, t = tree.query(pts, predicate='within')
         for i, j in zip(q, t): got[i][key] = ds[j]['names']['primary']; got[i]['r'] = ds[j]['region']
-    got = [g for g in got if g.get('gu') and agrees(g)]
+    got = [g for g in got if g.get('gu') and ('gov' in g['src'] or agrees(g))]
     # 같은 곳을 합친다: 이름이 같은 곳은 300m, 지점 이름이 없는 매장은 80m 안이면 하나로 본다
     got.sort(key=lambda g: (g['b'] == '', -len(g['src']), -g['c'])); keep = []; near = collections.defaultdict(list)
     for g in got:
-        same = [h for h in near[(g['k'], g['n'])] if km(g['at'], h['at']) < (.5 if g['k'] in (1, 2) else 1 if g['b'] is None or norm(g['b'] or '') == norm(h['b'] or '') and g['b'] else .08) or g['k'] in (1, 2) and km(g['at'], h['at']) < 3 and road(g['ad']) and road(g['ad']) == road(h['ad'])]
-        if not same: keep.append(g); near[(g['k'], g['n'])].append(g)
-    return keep, places, rel
+        same = [h for h in near[(g['k'], g['n'], 'gov' in g['src'])] if km(g['at'], h['at']) < (.5 if g['k'] in (1, 2) else 1 if g['b'] is None or norm(g['b'] or '') == norm(h['b'] or '') and g['b'] else .025 if 'gov' in g['src'] else .08) or g['k'] in (1, 2) and km(g['at'], h['at']) < 3 and road(g['ad']) and road(g['ad']) == road(h['ad'])]
+        if not same: keep.append(g); near[(g['k'], g['n'], 'gov' in g['src'])].append(g)
+        else: same[0]['src'] |= g['src']
+    gov = [g for g in keep if 'gov' in g['src']]
+    cafe, stat = mix(gov, [g for g in keep if g['k'] == 0 and 'gov' not in g['src']])
+    for n, c in stat.items(): print(n, dict(c))
+    return [g for g in keep if g['k'] != 0] + cafe, month, rel
 
-def write(keep, places, rel):
+def write(keep, month, rel):
     data = lambda f: json.load(open(f'{ROOT}/public/data/{f}.json'))
     mine, areas = data('places')['places'], data('areas')
     # 이미 따로 정리해 둔 장소와 겹치면 뺀다
@@ -153,7 +217,7 @@ def write(keep, places, rel):
             elif extra and extra not in base: name = f'{base} ({extra})'
         used.add(norm(name))
         rows.append([name, g['k'], brands.index(g['n']) if g['b'] is not None else -1, round(g['at'][0], 4), round(g['at'][1], 4), int(g['r'] == 'KR-41'), idx(gus, gu), idx(dongs, dong), r, idx(sts, near[1]) if near else -1, ars.index(zones[z[2]][0]) if z and z[0] <= 300 else -1, round(z[0] / 10) * 10 if z and z[0] <= 300 else 0])
-    out = dict(source=rel.split('/')[1][:10], kinds=KINDS, brands=brands, gu=gus, dong=dongs, station=sts, areas=ars, rows=rows)
+    out = dict(source=rel.split('/')[1][:10], cafes=month, kinds=KINDS, brands=brands, gu=gus, dong=dongs, station=sts, areas=ars, rows=rows)
     json.dump(out, open(f'{ROOT}/public/data/more.json', 'w'), ensure_ascii=False, separators=(',', ':')); return out
 
 if __name__ == '__main__':

@@ -15,7 +15,9 @@ test('더 많은 장소: 목록이 온전하다', () => {
     assert.ok(!p.area || areas[p.area], p.name); assert.ok(p.far >= 0 && p.far <= 300); assert.ok(p.cat && p.where);
     assert.ok(!/undefined|null/.test(p.name + p.key), p.name);
   }
-  assert.ok(list.filter(p => p.brand === '스타벅스').length > 1000);
+  const count = b => list.filter(p => p.brand === b).length;
+  for (const [b, n] of Object.entries({ 스타벅스: 1100, 컴포즈커피: 1100, 빽다방: 700, 이디야커피: 800, 더벤티: 380, 메가MGC커피: 2300, 블루보틀: 15, CGV: 60, 코스트코: 8 })) assert.ok(count(b) >= n, `${b} ${count(b)}`);
+  assert.ok(!list.some(p => p.cat === '카페' && /영주|점 .*점$/.test(p.name)), '다른 지역이나 뒤섞인 이름');
 });
 test('더 많은 장소: 상호와 역·동네를 섞어 찾는다', () => {
   const near = f('강남역 스타벅스'); assert.ok(near.length >= 5); assert.ok(near.every(p => p.brand === '스타벅스' && p.key.includes('강남역')));

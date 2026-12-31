@@ -13,11 +13,11 @@ export function explorer(C) {
   build();
   const count = r => all.filter(x => r === '전체' || x.region === r).length;
   const PAGE = 60, wide = () => where === '전체';
-  let view = 'list', where = '서울', kind = 'main', words = '', limit = PAGE, sort = 'calm', me = null, meErr = '', picks = store.get('meet', []).filter(n => all.some(x => x.name === n)), ahead = 0, map, layer, L;
+  let view = 'list', where = '서울', kind = 'main', words = '', limit = PAGE, sort = 'calm', me = null, meErr = '', picks = store.get('meet', []).filter(n => all.some(x => x.name === n)), ahead = 0, moved = '', map, layer, L;
 
   /* ── 여닫기: 휴대폰의 뒤로 가기로도 닫힌다 ── */
   function open(v, opt = {}) {
-    view = v; if (v !== 'meet') { words = opt.q || ''; kind = opt.kind ?? (words || opt.near ? '' : 'main'); limit = PAGE; } if (opt.where) where = opt.where; if (opt.sort) sort = opt.sort; if (opt.near) near();
+    view = v; moved = ''; if (v !== 'meet') { words = opt.q || ''; kind = opt.kind ?? (words || opt.near ? '' : 'main'); limit = PAGE; } if (opt.where) where = opt.where; if (opt.sort) sort = opt.sort; if (opt.near) near();
     if (!box.open) { box.showModal(); document.documentElement.style.overflow = 'hidden'; try { history.pushState({ sheet: 1 }, '', location.href); } catch {} }
     draw(); body.scrollTop = 0;
   }
@@ -58,7 +58,7 @@ export function explorer(C) {
     return `<form id="wordform" class="add"><input id="word" type="search" aria-label="이름, 동네, 역으로 찾기" placeholder="이름, 동네, 역 (예: 강남역 스타벅스)" autocomplete="off" value="${esc(words)}"><button>찾기</button></form>${filters()}${kindRow()}
       <div class="seg slim" role="group" aria-label="순서">${seg('calm', '한산한 순')}${seg('near', '가까운 순')}${seg('name', '이름순')}</div>
       ${meErr ? `<p role="status">${esc(meErr)}</p>` : ''}${best ? `<p class="best">가장 가까운 한산한 곳: <b>${esc(best.name)}</b>, 직선거리 ${dist(best.d)}</p>` : ''}
-      <p role="status">${words ? `‘${esc(words)}’ ` : kind === 'main' ? '주요 장소 ' : kind ? `${kind} ` : ''}${n(l.length)}곳${l.length ? '' : '. 다른 말로 찾거나 지역과 종류를 바꿔 보세요.'}${kind === 'main' && !words && D.more ? `입니다. 이름을 넣거나 종류를 고르면 카페와 매장까지 ${n(count(where))}곳에서 찾습니다.` : ''}</p>
+      <p role="status">${moved ? `${moved}에는 없어 전체에서 찾았습니다. ` : ''}${words ? `‘${esc(words)}’ ` : kind === 'main' ? '주요 장소 ' : kind ? `${kind} ` : ''}${n(l.length)}곳${l.length ? '' : '. 다른 말로 찾거나 지역과 종류를 바꿔 보세요.'}${kind === 'main' && !words && D.more ? `입니다. 이름을 넣거나 종류를 고르면 카페와 매장까지 ${n(count(where))}곳에서 찾습니다.` : ''}</p>
       <ul class="places">${some.map(row).join('')}</ul>${l.length > limit ? `<div class="act"><button type="button" id="morerows">${n(Math.min(PAGE, l.length - limit))}곳 더 보기</button></div>` : ''}${some.some(x => x.more) ? '<p>카페와 매장은 건물 안이 아니라 그 주변이 붐비는 정도입니다. 표시가 없는 곳은 실시간 혼잡도가 공개되지 않는 지역입니다.</p>' : ''}${some.some(x => x.s.key === 'f') ? '<p>‘예측’은 실시간이 아니라 관광공사의 오늘 하루 예측입니다.</p>' : ''}`;
   }
   const kindRow = () => { const has = new Set(all.filter(x => wide() || x.region === where).map(x => x.kind)), b = (k, t) => `<button type="button" data-kind="${k}" aria-pressed="${kind === k}">${t}</button>`;
@@ -156,7 +156,7 @@ export function explorer(C) {
     if (d.view) { view = d.view; draw(); body.scrollTop = 0; }
     else if (b.id === 'morerows') { const y = limit; limit += PAGE; draw(); body.querySelectorAll('.places .pick')[y]?.focus({ preventScroll: true }); }
     else if (b.id === 'wordoff') { words = ''; kind = 'main'; draw(); }
-    else if (d.where) { where = d.where; limit = PAGE; if (kind && kind !== 'main' && !all.some(x => (wide() || x.region === where) && x.kind === kind)) kind = 'main'; again(`[data-where="${where}"]`); }
+    else if (d.where) { where = d.where; moved = ''; limit = PAGE; if (kind && kind !== 'main' && !all.some(x => (wide() || x.region === where) && x.kind === kind)) kind = 'main'; again(`[data-where="${where}"]`); }
     else if (d.kind != null) { kind = d.kind; limit = PAGE; again(`[data-kind="${kind}"]`); }
     else if (d.sort === 'near') near();
     else if (d.sort) { sort = d.sort; limit = PAGE; again(`[data-sort="${sort}"]`); }
@@ -165,7 +165,7 @@ export function explorer(C) {
     else if (d.go) choose(d.go);
   };
   const draw0 = () => { const t = box.querySelector('[data-view=meet]'); t.textContent = `약속 장소 비교${picks.length ? ` ${picks.length}` : ''}`; };
-  box.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'wordform') { words = $('word').value.trim(); if (words && kind === 'main') kind = ''; else if (!words && !kind) kind = 'main'; limit = PAGE; draw(); if (matchMedia('(pointer:fine)').matches) $('word').focus(); return; } const q = $('add').value.trim(); if (q) add(q); });
+  box.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'wordform') { words = $('word').value.trim(); if (words && kind === 'main') kind = ''; else if (!words && !kind) kind = 'main'; limit = PAGE; moved = ''; if (words && !wide() && !match().length) { const was = where; where = '전체'; if (match().length) moved = was; else where = was; } draw(); if (matchMedia('(pointer:fine)').matches) $('word').focus(); return; } const q = $('add').value.trim(); if (q) add(q); });
   return { open, shut, leave, count, reload: () => { build(); if (box.open && view !== 'map') draw(); }, refresh: () => { if (box.open && view !== 'map' && !['add', 'word'].includes(document.activeElement?.id)) { const y = body.scrollTop; draw(); body.scrollTop = y; } },
     meet: names => { const l = names.flatMap(n => { const r = search(D.all.filter(isArea), n); return r.kind === 'exact' || r.kind === 'typo' ? [r.hits[0].name] : []; }); if (l.length) { picks = [...new Set(l)].slice(0, 5); store.set('meet', picks); } open('meet'); } };
 }
