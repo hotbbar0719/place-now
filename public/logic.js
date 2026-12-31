@@ -181,3 +181,32 @@ export function usually(row, hour) {
   const v = row?.[hour]?.[1], max = Math.max(...(row || []).slice(9, 22).map(x => x?.[1] || 0));
   return v && max ? v >= max * .8 ? '보통 붐비는 시간이에요' : v >= max * .55 ? '보통은 한창때보다 덜 붐벼요' : '보통 한산한 시간이에요' : null;
 }
+
+/* ── 더 많은 장소(카페·매장·영화관…) ── */
+// more.json 의 줄을 화면에서 쓰는 장소로 푼다. 이름 말고도 동네, 가까운 역, 도로명으로 찾을 수 있게 한다.
+export function unpack(m) {
+  return (m?.rows || []).map(([name, k, b, lat, lng, gg, gu, dong, road, st, area, far]) => {
+    const p = { name, more: true, cat: m.kinds[k], brand: b < 0 ? null : m.brands[b], at: [lat, lng], region: gg ? '경기' : '서울', where: [m.gu[gu], m.dong[dong]].filter((x, i, l) => x && !(i && l[0].includes(x))).join(' '), road, station: m.station[st] || '', area: m.areas[area], far };
+    p.key = norm(`${name} ${p.region} ${p.where} ${p.station} ${road} ${p.area || ''} ${p.cat}`);
+    return p;
+  });
+}
+const NICK = [[/^(스벅|starbucks)$/, '스타벅스'], [/^(메가커피|메가mgc|mega커피|메가)$/, '메가mgc커피'], [/^(투썸|투썸플)$/, '투썸플레이스'], [/^(이디야)$/, '이디야커피'], [/^(컴포즈)$/, '컴포즈커피'], [/^(롯시)$/, '롯데시네마'], [/^(메박)$/, '메가박스'], [/^(트레이더스)$/, '이마트트레이더스'], [/^(까페|커피|커피숍|커피전문점|cafe)$/, '카페'], [/^(극장)$/, '영화관'], [/^(마트|백화점|아울렛)$/, null]];
+// '카페', 'CGV', '스벅' 처럼 한 곳이 아니라 여러 곳을 가리키는 말인지
+export const isGroup = (q, m) => { const w = nick(norm(q)); return [...(m?.kinds || []), ...(m?.brands || []), '공원', '박물관', '미술관', '시장', '마트', '백화점', '아울렛'].some(x => norm(x) === w); };
+const nick = w => NICK.find(([r, to]) => to && r.test(w))?.[1] || w;
+// '강남역 스타벅스', '스벅 역삼동', '강남역스타벅스' 처럼 말의 순서와 띄어쓰기에 상관없이 찾는다. 모든 말이 들어 있는 곳만 나온다.
+export function find(list, q, brands = []) {
+  let words = String(q ?? '').split(/\s+/).map(norm).filter(Boolean).map(nick);
+  if (!words.length) return [];
+  const known = [...new Set([...brands.map(norm), '스벅', '메가커피', '투썸', '이디야', '카페'])].sort((a, b) => b.length - a.length);
+  const has = ws => list.filter(p => ws.every(w => p.key.includes(w)));
+  let hits = has(words);
+  if (!hits.length) words = words.flatMap(w => { const b = known.find(b => w !== b && w.includes(b)); return b ? [nick(b), ...w.split(b).filter(Boolean)] : [w]; });
+  // '강남역점' 처럼 붙은 '점', '근처'·'주변' 같은 군말, 상호의 한 획 오타(스타벅수)까지 봐준다
+  words = words.filter(w => !/^(근처|주변|점|매장)$/.test(w)).map(w => { if (list.some(p => p.key.includes(w))) return w; const cut = w.replace(/(점|근처|주변)$/, ''); if (cut !== w && list.some(p => p.key.includes(cut))) return cut; const r = search(brands.map(name => ({ name })), w); return r.kind === 'typo' ? norm(r.hits[0].name) : w; });
+  if (!hits.length && words.length) hits = has(words);
+  if (!hits.length && words.some(w => /.점$/.test(w))) hits = has(words = words.map(w => w.replace(/(.)점$/, '$1')));
+  const score = p => { const n = norm(p.name); return n === norm(q) ? -9 : (words.some(w => n.startsWith(w)) ? 0 : 2) + words.filter(w => !n.includes(w)).length + (p.area && !p.far ? 0 : .5); };
+  return hits.map(p => [score(p), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}

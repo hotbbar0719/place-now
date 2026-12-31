@@ -29,6 +29,7 @@ npm test
 | 경기도 주차장 빈자리(1.5km 안, 가까운 순) | [경기도 교통정보센터](https://openapigits.gg.go.kr) | `GG_PARKING_KEY` | 5분마다 조회 |
 | 경기도 관광지 30일 예측 | 한국관광공사 관광지 집중률(공공데이터포털 15128555) | `DATA_GO_KR_KEY` | 하루 단위 |
 | 주변 행사, 도로 소통, 사고·통제 (서울) | 서울시 citydata API | `SEOUL_API_KEY` | 갱신할 때마다 |
+| 카페, 쇼핑몰, 영화관, 도서관, 공원 등 9,500여 곳의 위치 | [Overture Maps Foundation](https://overturemaps.org) 장소(Meta, Foursquare, Microsoft 등), 역 이름은 © OpenStreetMap 참여자 | 없음 | 석 달에 한 번쯤 직접 |
 | 지도 | [OpenStreetMap](https://www.openstreetmap.org/copyright), [Leaflet](https://leafletjs.com)(`public/vendor/leaflet`, BSD-2) | 없음 | 지도를 열 때 |
 | 놀이기구 운행·대기시간 (롯데월드, 에버랜드) | ThemeParks.wiki 공개 API | 필요 없음 | 5분 |
 | 운영시간, 쉬는 날, 입장료, 주차 안내 | 한국관광공사 국문 관광정보(KorService2) | `DATA_GO_KR_KEY` | 하루 1번 |
@@ -50,6 +51,13 @@ npm test
 - 좌우 기준선은 `.wrap` 하나만 정합니다. 새 구역은 `<div class="band"><div class="wrap duo">` 안에 넣으면 저절로 줄이 맞습니다.
 - 결론 바탕색이 곧 답입니다: 청록(여유·보통), 주황(약간 붐빔), 자주(붐빔), 회색(휴무·마감), 파랑(실시간 값 없음). 단계 이름을 늘 글자로도 적습니다.
 - 파랑은 누르는 것, 연한 파랑 칸은 '가장 싼 곳'에만 씁니다.
+
+## 카페·매장 목록
+`public/data/more.json`은 `scripts/build-more.py`로 만듭니다(`pip install pyarrow shapely` 뒤 `python3 scripts/build-more.py`, 1~2분). 키는 필요 없습니다.
+- 카페 15개 상호, 대형마트·백화점, 영화관 3사는 상호로, 도서관·박물관·공원·시장은 이름 끝말로 고릅니다. 상호를 더하려면 `BRANDS`에 한 줄 넣으면 됩니다.
+- 서울시 121개 구역 안이거나 경계에서 300m 안이면 그 구역의 혼잡도를 '주변' 값으로 보여 줍니다. 그 밖은 실시간 값이 없다고 말합니다. 매장 안의 빈자리는 공개된 자료가 없습니다.
+- 주차는 갱신할 때 받은 서울·경기 주차장을 `lots.json`에 위치와 함께 모아 두고, 화면에서 1km 안을 가까운 순으로 고릅니다. 장소가 늘어도 API 호출은 늘지 않습니다.
+- 공개 지도 자료라 문을 닫았거나 위치가 틀린 곳이 섞여 있을 수 있습니다.
 
 ## 장소 추가
 Actions 탭의 '자료 점검'에 장소 이름을 넣고 실행하면 등록된 정확한 이름, 좌표, 시군구 코드가 나옵니다. 그 값을 `public/data/places.json`에 넣으세요. 서울 구역의 별명은 같은 파일의 `areaAliases`에 있습니다.

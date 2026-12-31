@@ -5,7 +5,8 @@ import { buildRecent, kstDate } from '../feed.mjs';
 import { fetchRides } from '../rides.mjs';
 import { record } from '../waits.mjs';
 if (existsSync('.env')) process.loadEnvFile('.env');
-const { live, places } = await import('../live.mjs');
+const { live, places, cached } = await import('../live.mjs');
+const { allLots, fetchGgParking } = await import('../gyeonggi-live.mjs');
 const { eventsOn } = await import('../public/logic.js');
 
 const pub = new URL('../public/', import.meta.url), data = f => new URL(`data/${f}.json`, pub);
@@ -29,6 +30,13 @@ const count = f => { const l = Object.values(snap.places).map(x => x[f]); return
 if (Object.keys(snap.places).length) console.log(`주차 ${count('parking')} / 예측 ${count('tour')} / 관광안내 ${count('guide')}`);
 // 행사·도로는 구역마다 한 번만 담는다. 행사는 끝난 것과 먼 것을 빼고 8개까지
 for (const [name, l] of Object.entries(snap.places)) { const c = l.city, area = places.get(name).area; delete l.city; if (c) snap.city[area] ??= { ...c, events: eventsOn(c.events, kstDate()).slice(0, 8).map(({ on, days, from, to, ...e }) => e) }; }
+// 카페처럼 따로 조회하지 않는 장소도 가까운 빈자리를 찾을 수 있게, 받은 주차장을 위치와 함께 한곳에 모은다
+const lots = new Map(), put = l => l.at && lots.set(l.name + l.address, [l.name, l.address, l.total, l.free, l.updated, ...l.at.map(v => Math.round(v * 1e4) / 1e4)]);
+for (const l of Object.values(snap.places)) for (const x of l.lots) { put(x); delete x.at; }
+const seoulLots = lots.size;
+if (process.env.GG_PARKING_KEY) try { const { info, avail } = await cached('gg', 5 * 60e3, () => fetchGgParking(process.env.GG_PARKING_KEY.trim())); allLots(info, avail).forEach(put); } catch (e) { console.error('경기도 주차장 모음', e.message); }
+if (lots.size) console.log(`주차장 위치 서울 ${seoulLots}곳, 경기 ${lots.size - seoulLots}곳`);
+await writeFile(data('lots'), JSON.stringify({ at: snap.at, lots: [...lots.values()] }));
 const city = Object.values(snap.city);
 if (city.length) console.log(`도로 ${city.filter(c => c.road).length}곳, 행사 ${city.filter(c => c.events.length).length}곳, 통제 ${city.filter(c => c.blocks.length).length}곳`);
 await writeFile(data('live'), JSON.stringify(snap));

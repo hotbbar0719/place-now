@@ -39,3 +39,10 @@ test('주차: 번호가 같은 다른 도시의 빈자리를 붙이지 않고, �
   const lots = nearbyLots([p('고양', '1'), p('과천', '1'), p('과천', '2')], [a('고양', '1', '7', '2026-12-28 12:55:00.1'), a('과천', '2', '9', '2026-12-27 12:55:00')], at, { now });
   assert.deepEqual(lots.map(l => [l.name, l.free]), [['고양1', 7]]);
 });
+
+test('경기 주차: 위치가 붙은 전체 목록에서도 믿을 수 없는 값은 뺀다', async () => {
+  const { allLots } = await import('../gyeonggi-live.mjs');
+  const info = ['1', '2', '3'].map(id => ({ laeId: 'A', pkplcId: id, pkplcNm: '주차장' + id, latCrdn: '37.3', lonCrdn: '127.1', pklotCnt: '50' })), now = Date.parse('2026-12-31T14:00:00+09:00');
+  const avail = [{ laeId: 'A', pkplcId: '1', avblPklotCnt: '12', ocrnDt: '2026-12-31 13:50:00' }, { laeId: 'A', pkplcId: '2', avblPklotCnt: '9', ocrnDt: '2026-12-31 09:00:00' }];
+  assert.deepEqual(allLots(info, avail, now), [{ name: '주차장1', address: '', total: 50, free: 12, updated: '2026-12-31 13:50:00', at: [37.3, 127.1] }]);
+});

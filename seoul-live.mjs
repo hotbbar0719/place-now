@@ -11,7 +11,7 @@ export function parseLots(list) {
       // 명세서엔 '주차 가능 면수'라고 돼 있지만 실제 값은 '주차된 차량 수'라는 대조 결과를 따른다.
       // https://github.com/ryu-han-kr/CrowdView/pull/449
       free: Math.max(0, total - parked),
-      updated: p.CUR_PRK_TIME || '',
+      updated: p.CUR_PRK_TIME || '', ...(num(p.LAT) && num(p.LNG) ? { at: [num(p.LAT), num(p.LNG)] } : {}),
       baseFee: num(p.RATES), baseMin: num(p.TIME_RATES), addFee: num(p.ADD_RATES), addMin: num(p.ADD_TIME_RATES)
     }];
   }).sort((a, b) => b.free - a.free);
