@@ -29,7 +29,7 @@ npm test
 | 경기도 주차장 빈자리(1.5km 안, 가까운 순) | [경기도 교통정보센터](https://openapigits.gg.go.kr) | `GG_PARKING_KEY` | 5분마다 조회 |
 | 경기도 관광지 30일 예측 | 한국관광공사 관광지 집중률(공공데이터포털 15128555) | `DATA_GO_KR_KEY` | 하루 단위 |
 | 주변 행사, 도로 소통, 사고·통제 (서울) | 서울시 citydata API | `SEOUL_API_KEY` | 갱신할 때마다 |
-| 카페 9,300여 곳의 위치 | [소상공인시장진흥공단 상가(상권)정보](https://www.data.go.kr/data/15083033/fileData.do)(2026년 9월)가 기본, 빠진 곳은 Overture | 없음 | 석 달에 한 번쯤 `scripts/build-more.py` |
+| 카페 9,300여 곳의 위치 | [소상공인시장진흥공단 상가(상권)정보](https://www.data.go.kr/data/15083033/fileData.do)가 기본, 빠진 곳은 Overture | 없음 | 정부 자료가 석 달마다 새로 나오면 자동 |
 | 쇼핑몰, 영화관, 도서관, 공원 등 2,400여 곳의 위치 | [Overture Maps Foundation](https://overturemaps.org) 장소(Meta, Foursquare, Microsoft 등), 역 이름은 © OpenStreetMap 참여자 | 없음 | 위와 같이 |
 | 지도 | [OpenStreetMap](https://www.openstreetmap.org/copyright), [Leaflet](https://leafletjs.com)(`public/vendor/leaflet`, BSD-2) | 없음 | 지도를 열 때 |
 | 놀이기구 운행·대기시간 (롯데월드, 에버랜드) | ThemeParks.wiki 공개 API | 필요 없음 | 5분 |
@@ -54,7 +54,7 @@ npm test
 - 파랑은 누르는 것, 연한 파랑 칸은 '가장 싼 곳'에만 씁니다.
 
 ## 카페·매장 목록
-`public/data/more.json`은 `scripts/build-more.py`로 만듭니다(`pip install pyarrow shapely` 뒤 `python3 scripts/build-more.py`, 1~2분). 키는 필요 없습니다. 카페는 두 자료를 이렇게 섞습니다. 둘 다 있으면 하나로 합치고, 다르면 정부 자료를 따릅니다. Overture에만 있는 카페는 브랜드 공식 매장 찾기에서 모은 것이거나(메가MGC커피, 할리스, 공차), 정부 자료에 거의 없는 브랜드(블루보틀)일 때만 남깁니다.
+`public/data/more.json`은 `scripts/build-more.py`로 만듭니다(`pip install pyarrow shapely` 뒤 `python3 scripts/build-more.py`, 3분쯤). 키는 필요 없습니다. `.github/workflows/cafes.yml`이 매주 월요일에 정부 자료가 새로 나왔는지 보고, 새것일 때만 다시 만들어 저장합니다. 목록이 갑자기 줄거나 검사에 걸리면 반영하지 않고 실패로 끝나 GitHub이 메일로 알립니다. 카페는 두 자료를 이렇게 섞습니다. 둘 다 있으면 하나로 합치고, 다르면 정부 자료를 따릅니다. Overture에만 있는 카페는 브랜드 공식 매장 찾기에서 모은 것이거나(메가MGC커피, 할리스, 공차), 정부 자료에 거의 없는 브랜드(블루보틀)일 때만 남깁니다.
 - 카페 15개 상호, 대형마트·백화점, 영화관 3사는 상호로, 도서관·박물관·공원·시장은 이름 끝말로 고릅니다. 상호를 더하려면 `BRANDS`에 한 줄 넣으면 됩니다.
 - 서울시 121개 구역 안이거나 경계에서 300m 안이면 그 구역의 혼잡도를 '주변' 값으로 보여 줍니다. 그 밖은 실시간 값이 없다고 말합니다. 매장 안의 빈자리는 공개된 자료가 없습니다.
 - 주차는 갱신할 때 받은 서울·경기 주차장을 `lots.json`에 위치와 함께 모아 두고, 화면에서 1km 안을 가까운 순으로 고릅니다. 장소가 늘어도 API 호출은 늘지 않습니다.

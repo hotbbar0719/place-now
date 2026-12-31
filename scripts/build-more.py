@@ -1,13 +1,15 @@
-# 카페·쇼핑·영화관 같은 '더 많은 장소' 목록(public/data/more.json)을 만든다. 석 달에 한 번쯤 다시 돌리면 된다.
+# 카페·쇼핑·영화관 같은 '더 많은 장소' 목록(public/data/more.json)을 만든다.
+# 정부 상가 정보가 석 달마다 새로 나오면 .github/workflows/cafes.yml 이 이 파일을 돌린다.
 # 자료: 카페는 소상공인시장진흥공단 상가(상권)정보가 기본이고, 나머지는 Overture Maps Foundation 장소·행정경계.
 #       둘 다 열쇠 없이 받는 공개 자료다. 필요한 것: pip install pyarrow shapely
-# 사용: python3 scripts/build-more.py [받은 파일을 둘 폴더]
-import collections, concurrent.futures as cf, csv, io, json, math, os, re, sys, time, urllib.request, zipfile
+# 사용: python3 scripts/build-more.py [받은 파일을 둘 폴더] [--if-new]   (--if-new: 정부 자료가 새로 나왔을 때만 만든다)
+import collections, concurrent.futures as cf, csv, http.client, io, json, math, os, re, sys, time, urllib.request, zipfile
 import pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq, shapely
 HOST = 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/'
 W, S, E, N = 126.35, 36.88, 127.90, 38.32  # 서울·경기를 덮는 네모
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TMP = sys.argv[1] if len(sys.argv) > 1 else '/tmp/overture'
+TMP = next((a for a in sys.argv[1:] if not a.startswith('--')), '/tmp/overture')
+OUT = f'{ROOT}/public/data/more.json'
 
 class Remote(io.RawIOBase):  # 큰 파일에서 필요한 조각만 읽는다
     def __init__(s, key, size): s.url, s.size, s.at = HOST + key, size, 0
@@ -100,14 +102,33 @@ def km(a, b): return math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 88.3)
 
 # ── 카페: 정부 상가 정보 ──
 GOV = 'https://www.data.go.kr'
+def get(u, wait=60):
+    for t in range(6):  # 가끔 연결이 끊긴다
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={'Referer': f'{GOV}/data/15083033/fileData.do'}), timeout=wait).read()
+        except (OSError, http.client.HTTPException):
+            if t == 5: raise
+            time.sleep(8)
+
+def is_new(have):  # 정부 자료 이름에 적힌 기준일(…정보_20260930)이 지금 쓰는 것(2026-09)보다 뒤인가
+    old = (time.gmtime().tm_year - int(have[:4])) * 12 + time.gmtime().tm_mon - int(have[5:])
+    try: m = re.search(r'상가\(상권\)정보_(\d{4})(\d{2})\d\d', get(f'{GOV}/data/15083033/fileData.do', 20).decode())
+    except (OSError, http.client.HTTPException) as e: m = None; print('접속 실패:', e)
+    if m: print(f'정부 자료 {m[1]}-{m[2]}, 지금 쓰는 자료 {have}')
+    if m and f'{m[1]}-{m[2]}' > have: return True
+    # 한 번 못 읽은 것은 다음 주에 다시 본다. 여섯 달이 되도록 그대로면 알려야 하므로 실패로 끝낸다
+    if old >= 6: sys.exit(f'카페 자료가 {old}달 전 것입니다. 정부 자료 주소나 이름이 바뀌었는지 확인해야 합니다.')
+    return False
+
+def guard(old, new):  # 받은 자료가 잘못돼 목록이 갑자기 줄면 지금 목록을 지킨다
+    def count(d):
+        c = collections.Counter()
+        for r in d['rows']: c[('종류', d['kinds'][r[1]], '경기' if r[5] else '서울')] += 1; c.update([('상호', d['brands'][r[2]])] if r[2] >= 0 else [])
+        return c
+    a, b = count(old), count(new); bad = [f'{" ".join(k)} {n}→{b[k]}' for k, n in a.items() if n >= 50 and b[k] < n * .7]
+    if bad or len(new['rows']) < len(old['rows']) * .9: sys.exit(f"목록이 너무 줄어 반영하지 않습니다: 전체 {len(old['rows'])}→{len(new['rows'])}, " + ', '.join(bad))
+
 def gov_zip():
     out = f'{TMP}/sbiz.zip'
-    def get(u):
-        for t in range(6):  # 가끔 연결이 끊긴다
-            try: return urllib.request.urlopen(urllib.request.Request(u, headers={'Referer': f'{GOV}/data/15083033/fileData.do'}), timeout=60).read()
-            except OSError:
-                if t == 5: raise
-                time.sleep(8)
     if not os.path.exists(out):
         pk = re.search(r"fn_fileDataDown\('15083033', '([^']+)'", get(f'{GOV}/data/15083033/fileData.do').decode())[1]
         d = json.loads(get(f'{GOV}/tcs/dss/selectFileDataDownload.do?publicDataPk=15083033&publicDataDetailPk={pk}&fileDetailSn=1'))
@@ -218,8 +239,9 @@ def write(keep, month, rel):
         used.add(norm(name))
         rows.append([name, g['k'], brands.index(g['n']) if g['b'] is not None else -1, round(g['at'][0], 4), round(g['at'][1], 4), int(g['r'] == 'KR-41'), idx(gus, gu), idx(dongs, dong), r, idx(sts, near[1]) if near else -1, ars.index(zones[z[2]][0]) if z and z[0] <= 300 else -1, round(z[0] / 10) * 10 if z and z[0] <= 300 else 0])
     out = dict(source=rel.split('/')[1][:10], cafes=month, kinds=KINDS, brands=brands, gu=gus, dong=dongs, station=sts, areas=ars, rows=rows)
-    json.dump(out, open(f'{ROOT}/public/data/more.json', 'w'), ensure_ascii=False, separators=(',', ':')); return out
+    guard(json.load(open(OUT)), out); json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')); return out
 
 if __name__ == '__main__':
+    if '--if-new' in sys.argv and not is_new(json.load(open(OUT))['cafes']): print('새 자료가 없어 그대로 둡니다'); sys.exit()
     o = write(*main()); c = collections.Counter(('경기' if r[5] else '서울', KINDS[r[1]]) for r in o['rows'])
     print(len(o['rows']), '곳', dict(c)); print('구역 안', sum(r[10] >= 0 and r[11] == 0 for r in o['rows']), '구역 300m 안', sum(r[10] >= 0 and r[11] > 0 for r in o['rows']))
