@@ -9,7 +9,7 @@ const read = async f => JSON.parse(await readFile(new URL(`./public/data/${f}.js
 export const curated = (await read('places')).places;
 export const places = new Map([...Object.keys((await read('baseline')).areas).map(a => [a, { name: a, area: a, basic: true }]), ...curated.map(p => [p.name, p])]);
 
-export const unmatched = {}; // 관광공사 예측에서 같은 이름을 찾지 못한 서울 장소 → 같은 구에 있는 이름들
+export const unmatched = {}; // 관광공사 예측에서 같은 이름을 찾지 못한 서울 장소. 구 코드 → { want, names: 같은 구에 있는 이름들 }
 const cache = new Map();
 export async function cached(key, ttlMs, load) {
   const hit = cache.get(key);
@@ -22,6 +22,7 @@ export async function cached(key, ttlMs, load) {
 }
 
 // 관광공사 API 는 하루 1,000번까지다. 하루 단위 자료라 지난번 결과(prev)가 20시간 안이면 다시 묻지 않는다.
+const RULE = 2; // 이름 찾는 규칙을 바꾸면 올린다. 20시간을 기다리지 않고 한 번 다시 찾는다
 const recentEnough = t => t && Date.now() - Date.parse(t) < 20 * 3600e3;
 
 export async function live(p, prev = {}) {
@@ -41,15 +42,15 @@ export async function live(p, prev = {}) {
       out.lots.push(...nearbyLots(info, avail, p.at));
     }),
     (p.sigungu || p.gu) && tour && run('tour', async () => {
-      const code = p.sigungu || p.gu, want = p.tour || p.name;
-      if (recentEnough(prev.forecastAt) && (prev.forecastFor ?? want) === want) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; out.forecastFor = want; return; }
+      const code = p.sigungu || p.gu, want = p.tour || p.name, key = `${want}#${RULE}`;
+      if (recentEnough(prev.forecastAt) && prev.forecastFor === key) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; out.forecastFor = key; return; }
       const items = await cached(`tour:${code}`, 12 * 3600e3, () => fetchForecast(code, tour));
       out.forecast = pickForecast(items, want, !!p.gu);
-      out.forecastAt = new Date().toISOString(); out.forecastFor = want;
-      if (!out.forecast && p.gu) unmatched[want] = [...new Set(items.map(i => i.tAtsNm))];
+      out.forecastAt = new Date().toISOString(); out.forecastFor = key;
+      if (!out.forecast && p.gu) (unmatched[p.gu] ??= { want: [], names: [...new Set(items.map(i => i.tAtsNm))] }).want.push(want);
     }),
     tour && !p.basic && run('guide', async () => {
-      out.infoFor = p.info || p.tour || p.name;
+      out.infoFor = p.info || (p.sigungu && p.tour) || p.name; // 서울의 tour 는 예측에만 쓰는 이름이다
       if (recentEnough(prev.infoAt) && prev.infoFor === out.infoFor) { out.info = prev.info; out.infoAt = prev.infoAt; return; }
       out.info = await cached(`info:${p.name}`, 24 * 3600e3, () => fetchTourInfo(out.infoFor, p.at, tour));
       out.infoAt = new Date().toISOString();
