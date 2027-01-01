@@ -1,4 +1,5 @@
 // 경기도: 교통정보센터 주차장 빈자리(GG_PARKING_KEY) + 한국관광공사 30일 집중률 예측(DATA_GO_KR_KEY)
+import { get } from './net.mjs';
 const num = v => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 const arr = v => (Array.isArray(v) ? v : v ? [v] : []);
 export const norm = s => String(s ?? '').toLowerCase().replace(/[\s·()[\]]/g, '');
@@ -16,9 +17,7 @@ export function parseGgXml(xml) {
 }
 
 export async function getApi(url, label) {
-  const ask = () => fetch(url, {
-    headers: { accept: 'application/json, */*; q=0.01' }, signal: AbortSignal.timeout(12000)
-  }).then(r => r.text());
+  const ask = async () => (await get(url, { accept: 'application/json, */*; q=0.01' })).text;
   let text;
   try { text = await ask(); } catch { text = await ask().catch(() => { throw new Error(`${label}: 연결 실패`); }); } // 가끔 끊겨서 한 번 더
   if (/^\s*</.test(text)) {

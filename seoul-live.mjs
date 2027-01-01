@@ -1,4 +1,5 @@
 // 서울 실시간 도시데이터 직접 호출 (SEOUL_API_KEY 가 있을 때만): 5분 주기 혼잡도 + 공영주차장
+import { get } from './net.mjs';
 const num = v => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 
 export function parseLots(list) {
@@ -44,7 +45,7 @@ export function parseCityData(json) {
 
 export async function fetchLive(area, key, base = process.env.SEOUL_API_BASE || 'http://openapi.seoul.go.kr:8088') {
   const url = `${base}/${encodeURIComponent(key)}/json/citydata/1/5/${encodeURIComponent(area)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  const res = await get(url);
   if (!res.ok) throw new Error(`서울시 API HTTP ${res.status}`);
-  return parseCityData(await res.json());
+  return parseCityData(JSON.parse(res.text));
 }

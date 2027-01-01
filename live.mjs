@@ -23,7 +23,10 @@ export async function cached(key, ttlMs, load) {
 
 // 관광공사 API 는 하루 1,000번까지다. 하루 단위 자료라 지난번 결과(prev)가 20시간 안이면 다시 묻지 않는다.
 const RULE = 2; // 이름 찾는 규칙을 바꾸면 올린다. 20시간을 기다리지 않고 한 번 다시 찾는다
-const recentEnough = t => t && Date.now() - Date.parse(t) < 20 * 3600e3;
+const within = (t, hours) => t && Date.now() - Date.parse(t) < hours * 3600e3;
+const recentEnough = t => within(t, 20);
+// 새로 받지 못하면 사흘 안에 받은 지난번 결과를 그대로 쓴다. 받은 때를 바꾸지 않아 다음 갱신에서 다시 묻는다.
+const orOld = (load, old, usable) => load().catch(e => { if (!usable) throw e; console.error(e.message, '→ 지난번 결과 사용'); return old; });
 
 export async function live(p, prev = {}) {
   const [seoul, gg, tour] = ['SEOUL_API_KEY', 'GG_PARKING_KEY', 'DATA_GO_KR_KEY'].map(k => process.env[k]?.trim());
@@ -44,7 +47,8 @@ export async function live(p, prev = {}) {
     (p.sigungu || p.gu) && tour && run('tour', async () => {
       const code = p.sigungu || p.gu, want = p.tour || p.name, key = `${want}#${RULE}`;
       if (recentEnough(prev.forecastAt) && prev.forecastFor === key) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; out.forecastFor = key; return; }
-      const items = await cached(`tour:${code}`, 12 * 3600e3, () => fetchForecast(code, tour));
+      const items = await orOld(() => cached(`tour:${code}`, 12 * 3600e3, () => fetchForecast(code, tour)), null, prev.forecast && prev.forecastFor === key && within(prev.forecastAt, 72));
+      if (!items) { out.forecast = prev.forecast; out.forecastAt = prev.forecastAt; out.forecastFor = key; return; }
       out.forecast = pickForecast(items, want, !!p.gu);
       out.forecastAt = new Date().toISOString(); out.forecastFor = key;
       if (!out.forecast && p.gu) (unmatched[p.gu] ??= { want: [], names: [...new Set(items.map(i => i.tAtsNm))] }).want.push(want);
@@ -52,8 +56,8 @@ export async function live(p, prev = {}) {
     tour && !p.basic && run('guide', async () => {
       out.infoFor = p.info || (p.sigungu && p.tour) || p.name; // 서울의 tour 는 예측에만 쓰는 이름이다
       if (recentEnough(prev.infoAt) && prev.infoFor === out.infoFor) { out.info = prev.info; out.infoAt = prev.infoAt; return; }
-      out.info = await cached(`info:${p.name}`, 24 * 3600e3, () => fetchTourInfo(out.infoFor, p.at, tour));
-      out.infoAt = new Date().toISOString();
+      const old = {}, got = await orOld(() => cached(`info:${p.name}`, 24 * 3600e3, () => fetchTourInfo(out.infoFor, p.at, tour)), old, prev.info && prev.infoFor === out.infoFor && within(prev.infoAt, 72));
+      out.info = got === old ? prev.info : got; out.infoAt = got === old ? prev.infoAt : new Date().toISOString();
     })
   ]);
   return out;
