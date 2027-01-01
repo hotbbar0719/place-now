@@ -1,12 +1,12 @@
 {
  "conditions": {
-  "samsung": "삼성카드 있음",
   "partner": "롯데월드 제휴카드 있음",
-  "exam": "2027학년도 수험생",
   "everland": "에버랜드 제휴카드 있음",
   "transit": "버스·지하철로 방문",
   "gyeonggi": "경기도 주민",
-  "hanbok": "한복 입고 방문"
+  "hanbok": "한복 입고 방문",
+  "sheep": "양띠",
+  "jan": "1월 생일"
  },
  "rideNames": {
   "Flash Pang Pang": "플래쉬 팡팡",
@@ -114,29 +114,6 @@
     },
     "offers": [
      {
-      "name": "삼성카드 온라인 예매",
-      "need": "samsung",
-      "price": {
-       "1DAY": 30150,
-       "After4": 24750
-      },
-      "until": "2026-12-31",
-      "note": "본인만. 놀이공원 서비스가 있는 카드여야 하고 일부 카드는 제외됩니다.",
-      "url": "https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3866",
-      "official": true
-     },
-     {
-      "name": "수험생 할인",
-      "need": "exam",
-      "price": {
-       "1DAY": 27000
-      },
-      "until": "2026-12-31",
-      "note": "매표소에서 수험표와 신분증 확인.",
-      "url": "https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3869&activeTab=0",
-      "official": true
-     },
-     {
       "name": "제휴카드 50%",
       "need": "partner",
       "price": {
@@ -155,22 +132,11 @@
       "until": "2027-02-05",
       "note": "NOL에 ‘55,000원에서 30,000원부터’로 나온 표입니다. 정가가 같은 오후권으로 보았으니 예매 화면에서 종류를 확인하세요.",
       "url": "https://nol.yanolja.com/leisure/brand/22"
-     },
-     {
-      "name": "당일 온라인 예매",
-      "price": {
-       "1DAY": 46900,
-       "After4": 38500
-      },
-      "until": "2026-12-31",
-      "note": "방문하는 날 온라인으로 살 때.",
-      "url": "https://adventure.lotteworld.com/price/benefit/view?activeTab=0&bnftSeq=3679",
-      "official": true
      }
     ],
     "checked": "2026-12-31",
     "buy": "https://adventure.lotteworld.com/",
-    "note": "매표소 기준. 온라인 할인은 달마다 바뀌니 공식 홈페이지의 ‘이달의 혜택’도 확인하세요."
+    "note": "매표소 기준. 1월 삼성카드 할인과 당일 온라인 할인은 아직 확인하지 못했으니 공식 홈페이지의 ‘이달의 혜택’을 먼저 보세요."
    },
    "park": "d8a17554-14d9-44a1-915a-035bfeff884c",
    "cat": "놀이·체험"
@@ -303,9 +269,9 @@
     "list": {
      "종일권": 55000
     },
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "buy": "https://reservation.everland.com/web/el.do?method=productMain",
-    "note": "12월 정가입니다. 정가는 달마다 바뀝니다.",
+    "note": "1~2월 정가입니다. 공식 요금을 옮겨 적은 글로 확인했으니 예매 화면에서 한 번 더 확인하세요.",
     "offers": [
      {
       "name": "제휴카드 스마트예약",
@@ -313,8 +279,8 @@
       "price": {
        "종일권": 27500
       },
-      "until": "2026-12-31",
-      "note": "본인만 50%. 동반인은 37,000원.",
+      "until": "2027-02-28",
+      "note": "본인만 50%. 동반인은 38,000원.",
       "official": true,
       "url": "https://reservation.everland.com/web/el.do?method=getProduct&top_menu_id=01&visit_date=&menu_id=01010100000000000002&high_menu_id=0101&forward_method=getProduct"
      },
@@ -328,7 +294,7 @@
       "url": "https://nol.yanolja.com/leisure/brand/19"
      }
     ],
-    "listUntil": "2026-12-31"
+    "listUntil": "2027-02-28"
    },
    "park": "b4dd937f-a79d-4b82-922f-e8ab0fbf5b5b",
    "cat": "놀이·체험"
@@ -401,18 +367,44 @@
       "official": true
      },
      {
-      "name": "12월 온라인 이용권",
+      "name": "양띠 할인",
+      "need": "sheep",
+      "price": {
+       "평일": 15000,
+       "주말·공휴일": 15000
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-31",
+      "note": "본인만. 매표소에서 살 때.",
+      "url": "https://www.koreanfolk.co.kr/discount",
+      "official": true
+     },
+     {
+      "name": "1월 생일 할인",
+      "need": "jan",
+      "price": {
+       "평일": 13000,
+       "주말·공휴일": 13000
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-31",
+      "note": "본인만. 매표소에서 신분증으로 생일 확인. 함께 온 3명까지는 1명 20,000원.",
+      "url": "https://www.koreanfolk.co.kr/discount",
+      "official": true
+     },
+     {
+      "name": "1월 온라인 이용권",
       "price": {
        "평일": 21000,
        "주말·공휴일": 23000
       },
-      "until": "2026-12-31",
+      "until": "2027-01-31",
       "note": "공식 홈페이지에서 살 때.",
       "url": "https://www.koreanfolk.co.kr/ticket",
       "official": true
      }
     ],
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "buy": "https://www.koreanfolk.co.kr/ticket/admission-fees",
     "note": "매표소 기준."
    },
@@ -466,7 +458,7 @@
      "일반": 10000
     },
     "offers": [],
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "buy": "https://www.gm.go.kr/cv/gc/CVGC_14000.jsp",
     "note": "광명시 공식 안내 기준. 광명시민은 5,000원입니다."
    },
@@ -597,8 +589,8 @@
      "일반": 33000
     },
     "offers": [],
-    "checked": "2026-12-31",
-    "note": "공식 티켓 안내 기준. 같은 홈페이지의 다른 안내에는 31,000원으로도 적혀 있으니 예매 화면에서 확인하세요.",
+    "checked": "2027-01-01",
+    "note": "공식 티켓 안내와 NOL의 1월 입장권 정가 기준. 공식 홈페이지의 다른 안내에는 31,000원으로도 적혀 있으니 예매 화면에서 확인하세요.",
     "buy": "https://seoulsky.lotteworld.com/price/info/ticket"
    },
    "cat": "놀이·체험"
@@ -638,7 +630,7 @@
      "일반": 3000
     },
     "offers": [],
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "buy": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do",
     "note": "만 25~64세 내국인 기준. 2027년 1월로 잡혔던 인상은 미뤄졌고 새 시기는 정해지지 않았습니다."
    },
